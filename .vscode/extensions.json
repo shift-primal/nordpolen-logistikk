@@ -1,0 +1,10 @@
+{
+	"recommendations": [
+		"vue.volar",
+		"oxc.oxc-vscode",
+		"bradlc.vscode-tailwindcss",
+		"ms-dotnettools.csdevkit",
+		"editorconfig.editorconfig",
+		"humao.rest-client"
+	]
+}
