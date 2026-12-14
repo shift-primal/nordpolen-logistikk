@@ -54,4 +54,4 @@ npm run dev
 
 ### Backend
 
-- `dotnet build backend/Nordpolen-Logistikk.sln`
+- `dotnet build backend/Api.sln`

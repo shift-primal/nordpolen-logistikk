@@ -4,9 +4,8 @@
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
-        <RootNamespace>Nordpolen_Logistikk</RootNamespace>
-      <UserSecretsId>93c646f3-6f11-4ec0-a999-e71c98bc6c9c</UserSecretsId>
-  </PropertyGroup>
+        <UserSecretsId>93c646f3-6f11-4ec0-a999-e71c98bc6c9c</UserSecretsId>
+    </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="Dapper" Version="2.1.100" />
