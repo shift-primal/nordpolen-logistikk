@@ -26,7 +26,7 @@ builder.Services.AddCors(options =>
 		}
 	);
 });
-builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
+builder.Services.AddNpgsqlDataSource(connectionString);
 
 var app = builder.Build();
 
