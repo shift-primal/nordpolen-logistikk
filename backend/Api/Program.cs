@@ -48,6 +48,12 @@ var connectionString =
 
 DefaultTypeMap.MatchNamesWithUnderscores = true;
 
+var connectionString =
+	builder.Configuration.GetConnectionString("DefaultConnection")
+	?? throw new InvalidOperationException("Missing ConnectionStrings:DefaultConnection in appsettings.Local.json");
+
+DefaultTypeMap.MatchNamesWithUnderscores = true;
+
 builder.Services.AddOpenApi();
 builder.Services.AddCors(options =>
 {
