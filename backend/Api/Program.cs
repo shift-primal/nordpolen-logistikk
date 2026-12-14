@@ -30,12 +30,11 @@ app.MapGet(
 	"/api/health/db",
 	async () =>
 	{
-		var connStr = builder.Configuration.GetConnectionString("DefaultConnection");
-		await using var conn = new NpgsqlConnection(connStr);
+		await using var conn = new NpgsqlConnection(connectionString);
 
-		var child = await conn.QueryFirstOrDefaultAsync("SELECT 1");
+		var result = await conn.ExecuteScalarAsync<int>("SELECT 1");
 
-		return child;
+		return result == 1 ? Results.Ok() : Results.Problem("Database health check failed");
 	}
 );
 
