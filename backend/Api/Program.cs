@@ -2,6 +2,7 @@ using Api.Features.Health;
 using Dapper;
 using Npgsql;
 using Scalar.AspNetCore;
+using Api.Features.Children;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,7 @@ builder.Services.AddNpgsqlDataSource(connectionString);
 var app = builder.Build();
 
 app.MapHealthEndpoints();
+app.MapChildrenEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
