@@ -8,3 +8,39 @@ public record Child
 	public required string Country { get; init; }
 	public required DateTime CreatedAt { get; init; }
 }
+
+public record ChildRequest
+{
+	public required string Name { get; init; }
+	public required DateTime BirthDate { get; init; }
+	public required string Country { get; init; }
+}
+
+public record ChildResponse
+{
+	public required Guid Id { get; init; }
+	public required string Name { get; init; }
+	public required DateTime BirthDate { get; init; }
+	public required string Country { get; init; }
+
+	public int Age
+	{
+		get
+		{
+			var today = DateTime.Today;
+			var age = today.Year - BirthDate.Year;
+			if (BirthDate.Date > today.AddYears(-age))
+				age--;
+			return age;
+		}
+	}
+
+	public static ChildResponse FromChild(Child child) =>
+		new()
+		{
+			Id = child.Id,
+			Name = child.Name,
+			BirthDate = child.BirthDate,
+			Country = child.Country,
+		};
+}
