@@ -1,3 +1,4 @@
+using Api.Features.Health;
 using Dapper;
 using Npgsql;
 using Scalar.AspNetCore;
@@ -8,7 +9,9 @@ builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, relo
 
 var connectionString =
 	builder.Configuration.GetConnectionString("DefaultConnection")
-	?? throw new InvalidOperationException("Missing ConnectionStrings:DefaultConnection in appsettings.Local.json");
+	?? throw new InvalidOperationException(
+		"Missing ConnectionStrings:DefaultConnection in appsettings.Local.json"
+	);
 
 DefaultTypeMap.MatchNamesWithUnderscores = true;
 
@@ -23,20 +26,11 @@ builder.Services.AddCors(options =>
 		}
 	);
 });
+builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
 
 var app = builder.Build();
 
-app.MapGet(
-	"/api/health/db",
-	async () =>
-	{
-		await using var conn = new NpgsqlConnection(connectionString);
-
-		var result = await conn.ExecuteScalarAsync<int>("SELECT 1");
-
-		return result == 1 ? Results.Ok() : Results.Problem("Database health check failed");
-	}
-);
+app.MapHealthEndpoints();
 
 if (app.Environment.IsDevelopment())
 {

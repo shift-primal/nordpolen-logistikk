@@ -7,4 +7,4 @@ public record Child
 	public required DateTime BirthDate { get; init; }
 	public required string Country { get; init; }
 	public required DateTime CreatedAt { get; init; }
-};
+}
