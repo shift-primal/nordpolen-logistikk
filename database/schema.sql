@@ -1,0 +1,7 @@
+CREATE TABLE child (
+	id UUID PRIMARY KEY,
+	name TEXT NOT NULL,
+	birth_date DATE NOT NULL,
+	country TEXT NOT NULL,
+	created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
