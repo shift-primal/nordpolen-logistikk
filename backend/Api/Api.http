@@ -3,5 +3,8 @@
 ### Database health
 GET {{Api_HostAddress}}/api/health/db
 
+### List children
+GET {{Api_HostAddress}}/api/children
+
 ### Get child by ID
 GET {{Api_HostAddress}}/api/children/00000000-0000-0000-0000-000000000001
