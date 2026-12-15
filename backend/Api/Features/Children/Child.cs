@@ -9,11 +9,25 @@ public record Child
 	public required DateTime CreatedAt { get; init; }
 }
 
-public record ChildRequest
+public record ChildRequest : IValidatableObject
 {
+	[Required]
 	public required string Name { get; init; }
 	public required DateOnly BirthDate { get; init; }
+
+	[Required]
 	public required string Country { get; init; }
+
+	public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+	{
+		if (BirthDate > DateOnly.FromDateTime(DateTime.Today))
+		{
+			yield return new ValidationResult(
+				"Birth date cannot be in the future.",
+				[nameof(BirthDate)]
+			);
+		}
+	}
 }
 
 public record ChildResponse
