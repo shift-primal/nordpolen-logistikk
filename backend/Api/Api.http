@@ -8,3 +8,37 @@ GET {{Api_HostAddress}}/api/children
 
 ### Get child by ID
 GET {{Api_HostAddress}}/api/children/00000000-0000-0000-0000-000000000001
+
+### Register a child
+# @name createChild
+POST {{Api_HostAddress}}/api/children
+Content-Type: application/json
+
+{
+	"name": "Testbarn",
+	"birthDate": "2017-06-01",
+	"country": "Danmark"
+}
+
+### Register a child with invalid data (expect 400)
+POST {{Api_HostAddress}}/api/children
+Content-Type: application/json
+
+{
+	"name": "",
+	"birthDate": "2030-01-01",
+	"country": ""
+}
+
+### Update the child created above
+PUT {{Api_HostAddress}}/api/children/{{createChild.response.body.$.id}}
+Content-Type: application/json
+
+{
+	"name": "Testbarn Endret",
+	"birthDate": "2017-06-01",
+	"country": "Danmark"
+}
+
+### Delete the child created above
+DELETE {{Api_HostAddress}}/api/children/{{createChild.response.body.$.id}}

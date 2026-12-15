@@ -1,8 +1,7 @@
+using Api.Features.Children;
 using Api.Features.Health;
 using Dapper;
-using Npgsql;
 using Scalar.AspNetCore;
-using Api.Features.Children;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,6 +27,8 @@ builder.Services.AddCors(options =>
 	);
 });
 builder.Services.AddNpgsqlDataSource(connectionString);
+builder.Services.AddScoped<ChildRepository>();
+builder.Services.AddValidation();
 
 var app = builder.Build();
 

@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Api.Features.Children;
 
 public record Child
@@ -7,16 +9,54 @@ public record Child
 	public required DateOnly BirthDate { get; init; }
 	public required string Country { get; init; }
 	public required DateTime CreatedAt { get; init; }
+}
 
-	public int AgeOn(DateOnly today)
+public record ChildRequest : IValidatableObject
+{
+	[Required]
+	public required string Name { get; init; }
+	public required DateOnly BirthDate { get; init; }
+
+	[Required]
+	public required string Country { get; init; }
+
+	public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
 	{
-		var age = today.Year - BirthDate.Year;
+		if (BirthDate > DateOnly.FromDateTime(DateTime.Today))
+		{
+			yield return new ValidationResult(
+				"Birth date cannot be in the future.",
+				[nameof(BirthDate)]
+			);
+		}
+	}
+}
 
-		if (BirthDate.AddYears(age) > today)
+public record ChildResponse
+{
+	public required Guid Id { get; init; }
+	public required string Name { get; init; }
+	public required DateOnly BirthDate { get; init; }
+	public required string Country { get; init; }
+
+	public int Age => AgeOn(BirthDate, DateOnly.FromDateTime(DateTime.Today));
+
+	public static int AgeOn(DateOnly birthDate, DateOnly today)
+	{
+		var age = today.Year - birthDate.Year;
+		if (birthDate > today.AddYears(-age))
 		{
 			age--;
 		}
-
 		return age;
 	}
+
+	public static ChildResponse FromChild(Child child) =>
+		new()
+		{
+			Id = child.Id,
+			Name = child.Name,
+			BirthDate = child.BirthDate,
+			Country = child.Country,
+		};
 }
