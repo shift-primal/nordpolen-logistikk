@@ -15,13 +15,15 @@
 
 ### 1. Database (Neon)
 
-Add connectio nstringen:
+Add connection stringen:
 
 ```bash
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<connection-string>" --project backend/Api
 ```
 
 Alternativt kan du opprette `backend/Api/appsettings.Local.json` (denne er gitignored by default)
+
+Opprett tabellen og testdataene i Neon SQL Editor: kjør først `database/schema.sql`, så `database/seed.sql`. `schema.sql` sletter tabellen med alle data, så kjør den bare når dere vil starte på nytt.
 
 ### 2. Backend
 
