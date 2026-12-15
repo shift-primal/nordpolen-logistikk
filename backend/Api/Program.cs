@@ -28,6 +28,7 @@ builder.Services.AddCors(options =>
 });
 builder.Services.AddNpgsqlDataSource(connectionString);
 builder.Services.AddScoped<ChildRepository>();
+builder.Services.AddValidation();
 
 var app = builder.Build();
 

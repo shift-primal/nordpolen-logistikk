@@ -37,16 +37,16 @@ public record ChildResponse
 	public required DateOnly BirthDate { get; init; }
 	public required string Country { get; init; }
 
-	public int Age
+	public int Age => AgeOn(BirthDate, DateOnly.FromDateTime(DateTime.Today));
+
+	public static int AgeOn(DateOnly birthDate, DateOnly today)
 	{
-		get
+		var age = today.Year - birthDate.Year;
+		if (birthDate > today.AddYears(-age))
 		{
-			var today = DateOnly.FromDateTime(DateTime.Today);
-			var age = today.Year - BirthDate.Year;
-			if (BirthDate > today.AddYears(-age))
-				age--;
-			return age;
+			age--;
 		}
+		return age;
 	}
 
 	public static ChildResponse FromChild(Child child) =>
