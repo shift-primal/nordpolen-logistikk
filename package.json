@@ -1,0 +1,30 @@
+{
+	"name": "nordpolen-logistikk",
+	"private": true,
+	"workspaces": [
+		"frontend"
+	],
+	"scripts": {
+		"dev": "run-p -l api web",
+		"api": "dotnet run --project backend/Api",
+		"web": "npm run dev -w frontend",
+		"build": "run-s build:api build:web",
+		"build:api": "dotnet build backend/Api.sln",
+		"build:web": "npm run build -w frontend",
+		"preview": "npm run preview -w frontend",
+		"type-check": "npm run type-check -w frontend",
+		"lint": "npm run lint -w frontend",
+		"format": "npm run format -w frontend",
+		"format:check": "npm run format:check -w frontend",
+		"db:schema": "node --env-file-if-exists=.env scripts/run-sql.mjs database/schema.sql",
+		"db:seed": "node --env-file-if-exists=.env scripts/run-sql.mjs database/seed.sql",
+		"db:reset": "run-s db:schema db:seed"
+	},
+	"devDependencies": {
+		"npm-run-all2": "^9.1.0",
+		"pg": "^8.16.0"
+	},
+	"engines": {
+		"node": "^22.18.0 || >=24.12.0"
+	}
+}

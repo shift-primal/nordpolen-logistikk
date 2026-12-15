@@ -1,17 +1,20 @@
 using Api.Features.Children;
 using Api.Features.Health;
 using Dapper;
+using Npgsql;
 using Scalar.AspNetCore;
+
+DotNetEnv.Env.TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
-
-var connectionString =
-	builder.Configuration.GetConnectionString("DefaultConnection")
+var dbUrl =
+	builder.Configuration["DATABASE_URL"]
 	?? throw new InvalidOperationException(
-		"Missing ConnectionStrings:DefaultConnection in appsettings.Local.json"
+		"Missing DATABASE_URL. Copy and rename .env.example to .env and fill it in."
 	);
+
+var connectionString = ToNpgsqlConnectionString(dbUrl);
 
 DefaultTypeMap.MatchNamesWithUnderscores = true;
 
@@ -47,3 +50,18 @@ else
 }
 
 app.Run();
+
+static string ToNpgsqlConnectionString(string url)
+{
+	var uri = new Uri(url);
+	var user = uri.UserInfo.Split(':', 2);
+	return new NpgsqlConnectionStringBuilder
+	{
+		Host = uri.Host,
+		Port = uri.Port > 0 ? uri.Port : 5432,
+		Database = uri.AbsolutePath.TrimStart('/'),
+		Username = Uri.UnescapeDataString(user[0]),
+		Password = user.Length > 1 ? Uri.UnescapeDataString(user[1]) : null,
+		SslMode = SslMode.Require,
+	}.ConnectionString;
+}

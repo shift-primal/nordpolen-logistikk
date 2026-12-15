@@ -28,6 +28,11 @@ TestResults/
 *.sqlite3
 appsettings.Local.json
 
+# Secrets
+.env
+.env.*
+!.env.example
+
 # Node / Vue / Vite
 node_modules/
 dist/
