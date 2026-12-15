@@ -4,7 +4,7 @@ using Dapper;
 using Npgsql;
 using Scalar.AspNetCore;
 
-DotNetEnv.Env.TraversePath().Load();
+DotNetEnv.Env.NoClobber().TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,13 +53,22 @@ app.Run();
 
 static string ToNpgsqlConnectionString(string url)
 {
-	var uri = new Uri(url);
+	if (
+		!Uri.TryCreate(url, UriKind.Absolute, out var uri)
+		|| (uri.Scheme != "postgresql" && uri.Scheme != "postgres")
+	)
+	{
+		throw new InvalidOperationException(
+			"DATABASE_URL must be a postgresql:// URL. Copy the connection URL from the Neon dashboard."
+		);
+	}
+
 	var user = uri.UserInfo.Split(':', 2);
 	return new NpgsqlConnectionStringBuilder
 	{
 		Host = uri.Host,
 		Port = uri.Port > 0 ? uri.Port : 5432,
-		Database = uri.AbsolutePath.TrimStart('/'),
+		Database = Uri.UnescapeDataString(uri.AbsolutePath.TrimStart('/')),
 		Username = Uri.UnescapeDataString(user[0]),
 		Password = user.Length > 1 ? Uri.UnescapeDataString(user[1]) : null,
 		SslMode = SslMode.Require,
