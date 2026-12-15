@@ -189,11 +189,4 @@ There's no frontend test runner in the project, and the frame doesn't add one. U
 2. **Then in parallel, one view each:** #4 list (Malin), #5 detail (Egidijus), #3 register form (owner to agree).
 3. **Round 2:** #6 events and #7 score and status build on the detail page.
 
-## Open questions for the team
-
-1. **#3 is closed, but its last checkbox isn't done.** PR #14 closed it with the backend; the register form on `/children/new` is still missing. Reopen #3, or a new issue for the form? And who takes it?
-2. **Accent color:** frost blue (`sky-400`) is the proposal, because a red or green accent would clash with the Slem and Snill colors. OK?
-3. **List as cards or a table?** Cards are proposed because they stack well on a phone. A table is easier to scan when there are many children.
-4. **License and the assignment PDF (whole repo, not the frame).** The repo is public with no license, so the code is all rights reserved for the three of us. MIT is the usual pick for a school project. `oppgave/Juleoppdrag 2027.pdf` is also public; we should ask the teacher whether that's OK. If not, removing it still leaves it in git history.
-
-> Stress-tested 2026-12-15 (skill 963c211): 11 applied, 3 adapted, 0 decided by me (1 left to the team as open question 4).
+> Stress-tested 2026-12-15 (skill 963c211): 11 applied, 3 adapted, 0 decided by me.
