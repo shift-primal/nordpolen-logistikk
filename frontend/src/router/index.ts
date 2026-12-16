@@ -1,4 +1,5 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { nextTick } from 'vue'
+import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 
 declare module 'vue-router' {
 	interface RouteMeta {
@@ -40,10 +41,18 @@ const router = createRouter({
 	],
 })
 
-router.afterEach((to) => {
+router.afterEach((to, from, failure) => {
+	if (failure) return
+
 	document.title = to.meta.title
 		? `${to.meta.title} | Nordpolen Logistikk`
 		: 'Nordpolen Logistikk'
+
+	if (from === START_LOCATION) return
+
+	nextTick(() => {
+		document.querySelector<HTMLElement>('main h1')?.focus()
+	})
 })
 
 export default router
