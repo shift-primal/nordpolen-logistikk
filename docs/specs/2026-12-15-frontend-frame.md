@@ -1,13 +1,13 @@
 # Frontend frame
 
-Status: draft for team review, 15.12.2026.
+Status: agreed by the team 15.12.2026 (frost-blue accent, compact card grid, view owners). Christmas red added 16.12.2026.
 
 The shared frame every page builds on: layout, navigation, colors, shared components and how pages fetch data. The goal is that each of us can build our own page without touching the others' files, and that every page looks like it belongs to the same app.
 
 ## Goal and limits
 
 - **Done when:** a new page fits into the frame without its own layout styling, and all three of us can explain how the frame works.
-- **Look:** a calm, dark admin tool with one frost-blue accent and a small Christmas touch in the header. A fuller Christmas theme can come later if we have time.
+- **Look:** a calm, dark admin tool. Frost blue marks everything clickable, and a deep Christmas red gives the header some Christmas feel. A fuller Christmas theme can come later if we have time.
 - **Screens:** works from a 320 px phone to a 3440 px ultrawide. We test at 320, 768, 1024, 1280, 1600 and 1920 px, plus 3440 px if someone has the screen.
 - **UI text** is Norwegian (`<html lang="nb">`, PR #18); code, file names and comments are English.
 - **Out of scope:** light theme, search and filter, edit and delete in the UI, dashboard. Each can be added later without changing the frame.
@@ -39,13 +39,13 @@ App.vue
 
 - **`App.vue`** holds the skip link, the header, `<main>` and one status region. `<main>` has side padding (`px-4`, `md:px-6`, `lg:px-8`) and **no max width**, so wide screens get more columns instead of empty gutters. Text blocks and forms carry their own caps (forms about 40rem, running text about 70ch).
 - **Skip link** is `sr-only` until it gets focus (`focus:not-sr-only`), then shows at the top left.
-- **`AppHeader.vue`** shows the brand "Nordpolen Logistikk" (links to `/children`) and the nav links "Barn" and "Registrer barn". At 320 px the brand sits on the first row and the nav wraps below it; from 768 px they share one row. With two or three links we don't need a hamburger menu. Brand and nav links are at least 44 px tall (`min-h-11`).
+- **`AppHeader.vue`** has a 4 px Christmas-red band along its top edge (`border-t-4 border-brand`) and shows the brand "Nordpolen Logistikk" (links to `/children`) and the nav links "Barn" and "Registrer barn". At 320 px the brand sits on the first row and the nav wraps below it; from 768 px they share one row. With two or three links we don't need a hamburger menu. Brand and nav links are at least 44 px tall (`min-h-11`).
 - **Active link:** `RouterLink` sets `aria-current="page"` on the exact match, and we style `nav [aria-current="page"]`. The selector is scoped to the nav because the brand also links to `/children` and gets the same attribute.
 - **Pages** start with `PageHeader` (the page's `<h1>` with `tabindex="-1"` so focus can land on it, plus an optional action like "Registrer barn" on the list page). `PageHeader` always renders above the loading, error and empty states, so the `<h1>` exists while data loads.
 
 Column guidance for pages (each page owner decides the details):
 
-- **Child list:** cards, 1 column on mobile, 2 from 768 px, 3 from 1024 px, 4 from 1600 px, 5 from 1920 px. Card text gets `min-w-0` and `break-words` so a long name can't overflow at 320 px.
+- **Child list:** compact cards in a grid, so many children fit on one screen. 1 column on mobile, 2 from 768 px, 3 from 1024 px, 4 from 1600 px, 5 from 1920 px. Card text gets `min-w-0` and `break-words` so a long name can't overflow at 320 px. If the grid gets hard to scan with many children, we switch to a table.
 - **Child detail:** one column on mobile; from 1024 px the child's info on the left and events on the right.
 - **Forms:** one column, max width about 40rem.
 
@@ -65,7 +65,7 @@ Semantic tokens live in `src/assets/main.css` and map to Tailwind's built-in pal
 	--color-text-muted: var(--color-slate-400);
 	--color-accent: var(--color-sky-400);
 	--color-accent-hover: var(--color-sky-300);
-	--color-brand: var(--color-rose-500);
+	--color-brand: var(--color-red-800);
 	--color-nice: var(--color-emerald-400);
 	--color-review: var(--color-amber-400);
 	--color-naughty: var(--color-rose-400);
@@ -74,10 +74,10 @@ Semantic tokens live in `src/assets/main.css` and map to Tailwind's built-in pal
 
 - **Accent (frost blue)** is for everything clickable: primary buttons, links, focus rings. Text on a primary button is `text-bg` (dark on light blue). White text on `sky-400` fails contrast.
 - **Borders:** `border` (slate-800) is for decorative dividers only. Inputs and secondary buttons use `border-strong` (slate-500), because a control's outline needs at least 3:1 against its background.
-- **Brand (Christmas red)** is only used in the header brand mark, drawn in CSS or as our own inline SVG with `aria-hidden="true"`. No images from the web. We keep red away from buttons so it never gets confused with "Slem" or an error.
+- **Brand (deep Christmas red)** lives only in the header: the red band along the top and the brand mark, a red tile with a light snowflake or star drawn in CSS or as our own inline SVG with `aria-hidden="true"`. No images from the web. Red is a filled surface with light text or icons on it, never text on the dark background (only 2.4:1 there). Red never appears inside `<main>` or on buttons, so on a page red always means "Slem" or an error.
 - **Status colors:** green for Snill, amber for Under vurdering, red for Slem. The badge always shows the word too, never just the color.
 - **Focus:** a visible `outline` (`outline-2 outline-offset-2 outline-accent`), not a `ring`. Rings are box shadows, which disappear in Windows high contrast mode.
-- **Contrast (measured from Tailwind 4.3.5's palette):** text 18.4:1 on bg and 16.3:1 on surface, muted text 7.7 and 6.8, accent 9.2 and 8.2, brand 5.4 and 4.8, status colors on surface 6.2 to 10.4, button text on accent 9.2, `border-strong` 3.7 on surface. New color pairs get checked before use.
+- **Contrast (measured from Tailwind 4.3.5's palette):** text 18.4:1 on bg and 16.3:1 on surface, muted text 7.7 and 6.8, accent 9.2 and 8.2, text on brand 7.6, status colors on surface 6.2 to 10.4, button text on accent 9.2, `border-strong` 3.7 on surface. New color pairs get checked before use.
 
 ## Shared components
 
@@ -186,7 +186,7 @@ There's no frontend test runner in the project, and the frame doesn't add one. U
 ## Work order
 
 1. **Frame PR (Malin):** tokens and button classes in `main.css`, `App.vue` with the status region, `AppHeader`, `PageHeader`, the three state components, `FormField`, `NotFoundView`, all routes with placeholder views and `meta.title`, the `afterEach` focus and title hook, `api.ts`, `types/child.ts`, `services/children.ts`, `utils/format.ts` and `utils/announce.ts`. About an afternoon.
-2. **Then in parallel, one view each:** #4 list (Malin), #5 detail (Egidijus), #3 register form (owner to agree).
+2. **Then in parallel, one view each:** #4 list (Malin), #5 detail (Egidijus), #3 register form (Egidijus).
 3. **Round 2:** #6 events and #7 score and status build on the detail page.
 
 > Stress-tested 2026-12-15 (skill 963c211): 11 applied, 3 adapted, 0 decided by me.
