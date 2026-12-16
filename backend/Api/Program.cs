@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using Api.Features.Children;
+using Api.Features.Events;
 using Api.Features.Health;
 using Dapper;
 using Npgsql;
@@ -31,12 +33,17 @@ builder.Services.AddCors(options =>
 });
 builder.Services.AddNpgsqlDataSource(connectionString);
 builder.Services.AddScoped<ChildRepository>();
+builder.Services.AddScoped<EventRepository>();
 builder.Services.AddValidation();
+builder.Services.ConfigureHttpJsonOptions(o =>
+	o.SerializerOptions.Converters.Add(new JsonStringEnumConverter())
+);
 
 var app = builder.Build();
 
 app.MapHealthEndpoints();
 app.MapChildrenEndpoints();
+app.MapEventsEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
