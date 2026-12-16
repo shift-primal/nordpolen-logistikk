@@ -1,5 +1,7 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue'
+</script>
 
 <template>
-	<h1>Barn</h1>
+	<PageHeader title="Barn" />
 </template>
