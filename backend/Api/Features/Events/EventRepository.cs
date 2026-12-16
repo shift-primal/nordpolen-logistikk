@@ -10,7 +10,9 @@ public class EventRepository(NpgsqlDataSource db)
 	public async Task<IEnumerable<Event>> GetAll()
 	{
 		await using var conn = await db.OpenConnectionAsync();
-		return await conn.QueryAsync<Event>($"SELECT {Columns} FROM event ORDER BY date DESC, created_at DESC");
+		return await conn.QueryAsync<Event>(
+			$"SELECT {Columns} FROM event ORDER BY date DESC, created_at DESC"
+		);
 	}
 
 	public async Task<IEnumerable<Event>> GetByChild(Guid childId)
