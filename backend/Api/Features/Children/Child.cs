@@ -8,6 +8,7 @@ public record Child
 	public required string Name { get; init; }
 	public required DateOnly BirthDate { get; init; }
 	public required string Country { get; init; }
+	public required int Score { get; init; }
 	public required DateTime CreatedAt { get; init; }
 }
 
@@ -37,8 +38,10 @@ public record ChildResponse
 	public required Guid Id { get; init; }
 	public required string Name { get; init; }
 	public required DateOnly BirthDate { get; init; }
-	public required string Country { get; init; }
 	public int Age { get; init; }
+	public required int Score { get; init; }
+	public required BehaviourStatus Status { get; init; }
+	public required string Country { get; init; }
 
 	public static int AgeOn(DateOnly birthDate, DateOnly today)
 	{
@@ -56,7 +59,9 @@ public record ChildResponse
 			Id = child.Id,
 			Name = child.Name,
 			BirthDate = child.BirthDate,
-			Country = child.Country,
 			Age = AgeOn(child.BirthDate, DateOnly.FromDateTime(DateTime.Today)),
+			Score = child.Score,
+			Status = Scoring.StatusFor(child.Score),
+			Country = child.Country,
 		};
 }

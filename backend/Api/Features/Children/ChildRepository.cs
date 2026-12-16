@@ -7,17 +7,23 @@ public class ChildRepository(NpgsqlDataSource db)
 {
 	private const string Columns = "id, name, birth_date, country, created_at";
 
+	private const string SelectWithScore = $"""
+		SELECT {Columns},
+		(SELECT COALESCE(SUM(e.points), 0)::int FROM event e WHERE e.child_id = c.id) AS score
+		FROM child c
+		""";
+
 	public async Task<IEnumerable<Child>> GetAll()
 	{
 		await using var conn = await db.OpenConnectionAsync();
-		return await conn.QueryAsync<Child>($"SELECT {Columns} FROM child ORDER BY name");
+		return await conn.QueryAsync<Child>($"{SelectWithScore} ORDER BY c.name");
 	}
 
 	public async Task<Child?> GetById(Guid id)
 	{
 		await using var conn = await db.OpenConnectionAsync();
 		return await conn.QuerySingleOrDefaultAsync<Child>(
-			$"SELECT {Columns} FROM child WHERE id = @Id",
+			$"{SelectWithScore} WHERE c.id = @Id",
 			new { Id = id }
 		);
 	}
@@ -29,7 +35,7 @@ public class ChildRepository(NpgsqlDataSource db)
 			$"""
 			INSERT INTO child (name, birth_date, country)
 			VALUES (@Name, @BirthDate, @Country)
-			RETURNING {Columns}
+			RETURNING {Columns}, 0 AS score
 			""",
 			req
 		);

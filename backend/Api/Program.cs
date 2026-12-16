@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Api.Features.Children;
 using Api.Features.Events;
 using Api.Features.Health;
@@ -34,6 +35,9 @@ builder.Services.AddNpgsqlDataSource(connectionString);
 builder.Services.AddScoped<ChildRepository>();
 builder.Services.AddScoped<EventRepository>();
 builder.Services.AddValidation();
+builder.Services.ConfigureHttpJsonOptions(o =>
+	o.SerializerOptions.Converters.Add(new JsonStringEnumConverter())
+);
 
 var app = builder.Build();
 
