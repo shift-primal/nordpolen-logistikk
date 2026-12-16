@@ -17,10 +17,17 @@ async function load() {
 	try {
 		children.value = await getChildren()
 	} catch {
-		error.value = 'Kunne ikke hente barna. Prøv igjen.'
+		error.value = 'Kunne ikke hente barna.'
 	} finally {
 		loading.value = false
 	}
+}
+
+// The retry button unmounts while the list reloads, so move focus to the
+// page heading first. Otherwise focus falls back to <body>.
+function retry() {
+	document.querySelector<HTMLElement>('main h1')?.focus()
+	load()
 }
 
 onMounted(load)
@@ -31,10 +38,11 @@ onMounted(load)
 		<RouterLink :to="{ name: 'child-new' }" class="btn btn-primary">Registrer barn</RouterLink>
 	</PageHeader>
 	<LoadingState v-if="loading" />
-	<ErrorState v-else-if="error" :message="error" @retry="load" />
+	<ErrorState v-else-if="error" :message="error" @retry="retry" />
 	<EmptyState v-else-if="children.length === 0" message="Ingen barn registrert ennå." />
 	<ul
 		v-else
+		role="list"
 		class="grid grid-cols-1 gap-4 pb-6 md:grid-cols-2 lg:grid-cols-3 min-[100rem]:grid-cols-4 min-[120rem]:grid-cols-5"
 	>
 		<li
