@@ -38,8 +38,7 @@ public record ChildResponse
 	public required string Name { get; init; }
 	public required DateOnly BirthDate { get; init; }
 	public required string Country { get; init; }
-
-	public int Age => AgeOn(BirthDate, DateOnly.FromDateTime(DateTime.Today));
+	public int Age { get; init; }
 
 	public static int AgeOn(DateOnly birthDate, DateOnly today)
 	{
@@ -58,5 +57,6 @@ public record ChildResponse
 			Name = child.Name,
 			BirthDate = child.BirthDate,
 			Country = child.Country,
+			Age = AgeOn(child.BirthDate, DateOnly.FromDateTime(DateTime.Today)),
 		};
 }
