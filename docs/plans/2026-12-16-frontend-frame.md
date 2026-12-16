@@ -1,6 +1,6 @@
 # Frontend frame implementation plan
 
-> **How this plan is used:** I write the code myself and get each task's diff reviewed before I commit. So every task gives the contract (file, names, props), the checks, and hints. The tricky parts also have a reference snippet inside a collapsed "Stuck?" block: I try first and open it only if I'm stuck. Steps use checkboxes (`- [ ]`).
+I build the frame in seven tasks, one commit each. Every task lists its files, the finished code, the checks and the commit.
 
 **Goal:** the shared frame from the spec, so #3, #4 and #5 can each be built in their own view file without touching layout, router or fetch code.
 
@@ -8,7 +8,7 @@
 
 **Tech stack:** Vue 3.5 with `<script setup lang="ts">`, Vue Router 5, Tailwind 4.3.5 (`@tailwindcss/vite`), TypeScript 6 (`strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`), oxlint and oxfmt. No new dependencies.
 
-**Spec:** `docs/specs/2026-12-15-frontend-frame.md` (merged in #19). Read it next to this plan; the plan follows it section by section.
+**Spec:** `docs/specs/2026-12-15-frontend-frame.md` (merged in #19). The plan follows it section by section.
 
 ## Global constraints
 
@@ -53,35 +53,46 @@ git switch main
 git pull
 npm install
 git switch feature/frontend-frame
-git merge --ff-only main
+git merge main
 npm run dev
 ```
 
-Expected: the API and Vite both start, and http://localhost:5173/children shows "Barn". `git log --oneline -1` on the branch matches `origin/main`.
+Expected: the API and Vite both start, and http://localhost:5173/children shows "Barn".
 
-- [ ] **Step 2: Add the tokens**
+- [ ] **Step 2: Write `main.css`**
 
-Copy the `@theme inline` block from the spec's "Colors and tokens" section into `main.css`, under `@import 'tailwindcss';`. It is a team decision, so take it exactly as written (`--color-brand` is `red-800`).
-
-- [ ] **Step 3: Add base styles**
-
-In `@layer base`, give `body` the page background and text color, and give every focused control a visible outline.
-
-Hints: use `var(--color-bg)` and `var(--color-text)`. For focus, style `:focus-visible` with `outline: 2px solid var(--color-accent)` and `outline-offset: 2px`. Then mouse clicks don't show the outline, but keyboard focus always does.
-
-- [ ] **Step 4: Add `.btn`, `.btn-primary`, `.btn-secondary` and `.input`**
-
-In `@layer components`, write plain CSS using the theme variables (the Tailwind docs show this pattern under "Adding component classes").
-
-What each class needs:
-- `.btn`: `display: inline-flex`, centered content, `border: 1px solid transparent` (Windows contrast themes paint it, so a primary button keeps its outline), `min-height: 2.75rem` (44 px), horizontal padding, rounded corners, medium font weight. When disabled: lower opacity and `cursor: not-allowed`.
-- `.btn-primary`: background `--color-accent`, text `--color-bg` (white text on sky-400 fails contrast), hover background `--color-accent-hover`.
-- `.btn-secondary`: transparent background, `1px solid var(--color-border-strong)` border, text `--color-text`.
-- `.input`: the same `min-height` as `.btn`, full width, background `--color-bg`, `1px solid var(--color-border-strong)` border, same corner radius as `.btn`, horizontal padding. (Egidijus uses this in the register form, so it belongs in the frame.)
-
-<details><summary>Stuck? Reference for .btn</summary>
+The `@theme inline` block is copied exactly from the spec's "Colors and tokens" section (a team decision; `--color-brand` is `red-800`). `:focus-visible` shows the outline on keyboard focus but not on mouse clicks. `.btn` has a transparent border because Windows contrast themes paint it, so a primary button keeps its outline there. Primary button text is `--color-bg`, because white text on sky-400 fails contrast. Egidijus uses `.input` in the register form, so it belongs in the frame.
 
 ```css
+@import 'tailwindcss';
+
+@theme inline {
+	--color-bg: var(--color-slate-950);
+	--color-surface: var(--color-slate-900);
+	--color-border: var(--color-slate-800);
+	--color-border-strong: var(--color-slate-500);
+	--color-text: var(--color-slate-100);
+	--color-text-muted: var(--color-slate-400);
+	--color-accent: var(--color-sky-400);
+	--color-accent-hover: var(--color-sky-300);
+	--color-brand: var(--color-red-800);
+	--color-nice: var(--color-emerald-400);
+	--color-review: var(--color-amber-400);
+	--color-naughty: var(--color-rose-400);
+}
+
+@layer base {
+	body {
+		background-color: var(--color-bg);
+		color: var(--color-text);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+}
+
 @layer components {
 	.btn {
 		display: inline-flex;
@@ -90,9 +101,9 @@ What each class needs:
 		gap: --spacing(2);
 		min-height: 2.75rem;
 		padding-inline: --spacing(4);
+		border: 1px solid transparent;
 		border-radius: var(--radius-md);
 		font-weight: var(--font-weight-medium);
-		border: 1px solid transparent;
 
 		&:disabled {
 			opacity: 0.6;
@@ -108,19 +119,33 @@ What each class needs:
 			background-color: var(--color-accent-hover);
 		}
 	}
+
+	.btn-secondary {
+		background-color: transparent;
+		border-color: var(--color-border-strong);
+		color: var(--color-text);
+	}
+
+	.input {
+		width: 100%;
+		min-height: 2.75rem;
+		padding-inline: --spacing(3);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-md);
+		background-color: var(--color-bg);
+		color: var(--color-text);
+	}
 }
 ```
 
-</details>
-
-- [ ] **Step 5: Check**
+- [ ] **Step 3: Check**
 
 Run: `npm run build`, `npm run lint`, `npm run format:check`
 Expected: all green.
 
 In the browser: `/children` now has a dark background with light text. In DevTools, `body` has `background-color` from `--color-bg`. Put `class="text-text-muted"` on a temporary element: its computed color is slate-400, not slate-100. Remove it.
 
-- [ ] **Step 6: Get the diff reviewed, then commit**
+- [ ] **Step 4: Commit**
 
 ```bash
 git add frontend/src/assets/main.css
@@ -140,28 +165,140 @@ git commit -m "Add the color tokens, base styles and button and input classes"
 - Modify: `frontend/src/router/index.ts`
 
 **Interfaces:**
-- Produces: `PageHeader` with prop `title: string` and a default slot for actions. Route names `children`, `child-new`, `child` (param `id`) and `not-found`. `RouteMeta.title`. (The routes come before the header because `RouterLink` throws "No match for" on a route name that doesn't exist yet.)
+- Produces: `PageHeader` with prop `title: string` and a default slot for actions. Route names `children`, `child-new`, `child` (param `id`) and `not-found`. `RouteMeta.title`. The routes come before the header because `RouterLink` throws "No match for" on a route name that doesn't exist yet.
 
 - [ ] **Step 1: Write `PageHeader.vue`**
 
-- A row `flex flex-wrap items-center justify-between gap-4 py-6`.
-- `<h1 tabindex="-1">` showing `title`, with `min-w-0 break-words text-2xl font-semibold focus:outline-none`. `tabindex="-1"` lets the router hook in Task 3 focus it. `min-w-0` lets it shrink inside the flex row, and `break-words` breaks a long word.
-- `<slot />` after the `<h1>`, for an action like "Registrer barn".
+`tabindex="-1"` lets the router hook in Task 3 focus the `<h1>`. `min-w-0` lets it shrink inside the flex row, and `break-words` breaks a long word.
 
-- [ ] **Step 2: The four views**
+```vue
+<script setup lang="ts">
+const { title } = defineProps<{ title: string }>()
+</script>
 
-Each view is just `<PageHeader title="…" />` for now:
-- `ChildListView.vue`: "Barn" (replace the bare `<h1>`)
-- `ChildCreateView.vue`: "Registrer barn"
-- `ChildDetailView.vue`: "Barn"
-- `NotFoundView.vue`: "Fant ikke siden", plus a sentence and a `RouterLink` to `{ name: 'children' }` with the text "Til barnelisten". This one is finished, not a placeholder.
+<template>
+	<div class="flex flex-wrap items-center justify-between gap-4 py-6">
+		<h1 tabindex="-1" class="min-w-0 text-2xl font-semibold break-words focus:outline-none">
+			{{ title }}
+		</h1>
+		<slot />
+	</div>
+</template>
+```
 
-- [ ] **Step 3: Routes and `RouteMeta`**
+- [ ] **Step 2: Write the four views**
 
-In `router/index.ts`:
-- Type the meta field (Vue Router docs, "Route Meta Fields > TypeScript"): `declare module 'vue-router' { interface RouteMeta { title?: string } }`.
-- Add every route from the spec's route table, lazy-loaded, with `meta: { title: '…' }`. The catch-all path is `'/:pathMatch(.*)*'`.
-- Add `router.afterEach` that sets `document.title` to `<meta.title> | Nordpolen Logistikk`, or just `Nordpolen Logistikk` if the route has no title. (Task 3 adds the focus part to the same hook.)
+Three are placeholders with just the `PageHeader`. `NotFoundView.vue` is finished.
+
+`frontend/src/views/ChildListView.vue`:
+
+```vue
+<script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue'
+</script>
+
+<template>
+	<PageHeader title="Barn" />
+</template>
+```
+
+`frontend/src/views/ChildCreateView.vue`:
+
+```vue
+<script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue'
+</script>
+
+<template>
+	<PageHeader title="Registrer barn" />
+</template>
+```
+
+`frontend/src/views/ChildDetailView.vue`:
+
+```vue
+<script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue'
+</script>
+
+<template>
+	<PageHeader title="Barn" />
+</template>
+```
+
+`frontend/src/views/NotFoundView.vue`:
+
+```vue
+<script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue'
+</script>
+
+<template>
+	<PageHeader title="Fant ikke siden" />
+	<p class="max-w-[70ch] text-text-muted">Siden du leter etter finnes ikke.</p>
+	<p class="mt-4">
+		<RouterLink :to="{ name: 'children' }" class="text-accent underline">
+			Til barnelisten
+		</RouterLink>
+	</p>
+</template>
+```
+
+- [ ] **Step 3: Write `router/index.ts`**
+
+Every route from the spec's route table, lazy-loaded, with `meta.title`. The `RouteMeta` augmentation types the meta field (Vue Router docs, "Route Meta Fields > TypeScript"). Task 3 adds the focus part to the same `afterEach`.
+
+```ts
+import { createRouter, createWebHistory } from 'vue-router'
+
+declare module 'vue-router' {
+	interface RouteMeta {
+		title?: string
+	}
+}
+
+const router = createRouter({
+	history: createWebHistory(import.meta.env.BASE_URL),
+	routes: [
+		{
+			path: '/',
+			redirect: { name: 'children' },
+		},
+		{
+			path: '/children',
+			name: 'children',
+			component: () => import('@/views/ChildListView.vue'),
+			meta: { title: 'Barn' },
+		},
+		{
+			path: '/children/new',
+			name: 'child-new',
+			component: () => import('@/views/ChildCreateView.vue'),
+			meta: { title: 'Registrer barn' },
+		},
+		{
+			path: '/children/:id',
+			name: 'child',
+			component: () => import('@/views/ChildDetailView.vue'),
+			meta: { title: 'Barn' },
+		},
+		{
+			path: '/:pathMatch(.*)*',
+			name: 'not-found',
+			component: () => import('@/views/NotFoundView.vue'),
+			meta: { title: 'Fant ikke siden' },
+		},
+	],
+})
+
+router.afterEach((to) => {
+	document.title = to.meta.title
+		? `${to.meta.title} | Nordpolen Logistikk`
+		: 'Nordpolen Logistikk'
+})
+
+export default router
+```
 
 - [ ] **Step 4: Check**
 
@@ -171,7 +308,7 @@ In the browser, by typing the URLs:
 - `/` lands on `/children`. Tab titles: `/children` "Barn | Nordpolen Logistikk", `/children/new` "Registrer barn | …", `/children/abc` "Barn | …", `/foo/bar` "Fant ikke siden | …" with a working link back.
 - Review focus 1: temporarily set `title` in `ChildDetailView.vue` to 200 `x`s. At 320 px the title wraps and the page doesn't scroll sideways. Put the title back.
 
-- [ ] **Step 5: Get the diff reviewed, then commit**
+- [ ] **Step 5: Commit**
 
 ```bash
 git add frontend/src/components/PageHeader.vue frontend/src/views frontend/src/router/index.ts
@@ -194,56 +331,155 @@ git commit -m "Add every route with a placeholder view and page titles"
 
 - [ ] **Step 1: Write `announce.ts`**
 
-Contract: export a `ref` called `statusMessage` (starts as `''`) and a function `announce(message: string): void`. `announce` empties `statusMessage` at once, then sets the new message in a `setTimeout` of about 100 ms. Keep one timer handle and `clearTimeout` it before scheduling, so two quick calls don't interleave.
+`announce` empties the region first, then sets the message after about 100 ms. The same text twice is no change, so without the empty step a screen reader would stay silent on the second "Emma er registrert" (review focus 4). `nextTick` is too fast: both changes land before the browser updates its accessibility tree. One timer handle, cleared before each new one, keeps two quick calls from interleaving.
 
-Check question: why empty it first, and why a timeout instead of `nextTick`? (Review focus 4: the same text twice is no change, so a screen reader wouldn't read the second "Emma er registrert". With `nextTick` both changes land before the browser updates its accessibility tree, so the screen reader never sees the empty state.)
+```ts
+import { ref } from 'vue'
+
+export const statusMessage = ref('')
+
+let timer: ReturnType<typeof setTimeout> | undefined
+
+export function announce(message: string): void {
+	statusMessage.value = ''
+	clearTimeout(timer)
+	timer = setTimeout(() => {
+		statusMessage.value = message
+	}, 100)
+}
+```
 
 - [ ] **Step 2: Write `AppHeader.vue`**
 
-What it renders:
-- `<header>` with `bg-surface`, a 4 px red band on top (`border-t-4 border-brand`) and a thin `border-b border-border` below.
-- Inside, a row with side padding matching `<main>` (`px-4 md:px-6 lg:px-8`). It wraps at 320 px (`flex flex-wrap`), and from 768 px brand and nav share one row (`md:flex-nowrap md:justify-between`).
-- The brand: a `RouterLink` to `{ name: 'children' }` with the red tile and the text "Nordpolen Logistikk". At least 44 px tall (`min-h-11 inline-flex items-center gap-2`).
-- The red tile: a small square `bg-brand text-text rounded` with the snowflake SVG below inside it.
-- `<nav aria-label="Hovedmeny">` with two `RouterLink`s, "Barn" (`{ name: 'children' }`) and "Registrer barn" (`{ name: 'child-new' }`), each `min-h-11 min-w-11 px-3 inline-flex items-center justify-center`, so even "Barn" is 44 px wide.
-- Active link: `RouterLink` sets `aria-current="page"` on an exact match. Style it on the nav links only, with the variant `aria-[current=page]:text-accent` (plus an underline or weight, so the color isn't the only signal). The brand also gets `aria-current` on `/children`, which is why the style goes on the nav links and not on every `[aria-current]`.
+The header has a 4 px red band on top and a thin divider below. At 320 px the brand sits on row 1 and the nav wraps below it; from 768 px they share one row. Nav links are at least 44 by 44 px, so even "Barn" is wide enough. `RouterLink` sets `aria-current="page"` on an exact match. The brand also gets it on `/children`, so the active style (color plus underline, so color isn't the only signal) goes on the nav links only. The snowflake is our own SVG, hidden from screen readers.
 
-The snowflake (our own SVG, hidden from screen readers):
+```vue
+<script setup lang="ts"></script>
 
-```html
-<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-	<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10" />
-</svg>
+<template>
+	<header class="border-t-4 border-b border-brand border-b-border bg-surface">
+		<div
+			class="flex flex-wrap items-center gap-x-4 px-4 py-2 md:flex-nowrap md:justify-between md:px-6 lg:px-8"
+		>
+			<RouterLink
+				:to="{ name: 'children' }"
+				class="inline-flex min-h-11 items-center gap-2 font-semibold"
+			>
+				<span
+					class="inline-flex size-8 items-center justify-center rounded bg-brand text-text"
+				>
+					<svg
+						viewBox="0 0 24 24"
+						class="size-5"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						aria-hidden="true"
+					>
+						<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10" />
+					</svg>
+				</span>
+				Nordpolen Logistikk
+			</RouterLink>
+			<nav aria-label="Hovedmeny" class="flex flex-wrap">
+				<RouterLink
+					:to="{ name: 'children' }"
+					class="inline-flex min-h-11 min-w-11 items-center justify-center px-3 aria-[current=page]:text-accent aria-[current=page]:underline aria-[current=page]:underline-offset-4"
+				>
+					Barn
+				</RouterLink>
+				<RouterLink
+					:to="{ name: 'child-new' }"
+					class="inline-flex min-h-11 min-w-11 items-center justify-center px-3 aria-[current=page]:text-accent aria-[current=page]:underline aria-[current=page]:underline-offset-4"
+				>
+					Registrer barn
+				</RouterLink>
+			</nav>
+		</div>
+	</header>
+</template>
 ```
 
 - [ ] **Step 3: Write `App.vue`**
 
-Order in the template:
-1. Skip link: `<a href="#main">Hopp til innhold</a>` with `sr-only focus:not-sr-only` plus a position and background so it shows top left when focused.
-2. `<AppHeader />`
-3. `<main id="main" tabindex="-1">` with `px-4 md:px-6 lg:px-8 pb-12` and `focus:outline-none`, containing `<RouterView />`. (`tabindex="-1"` lets the skip link actually move focus into `<main>`.)
-4. `<div role="status" class="sr-only">{{ statusMessage }}</div>`. It stays in the DOM from the first render, outside `<RouterView>`.
+`tabindex="-1"` on `<main>` lets the skip link actually move focus into it. The status region stays in the DOM from the first render, outside `<RouterView>`, so screen readers pick up its changes.
 
-- [ ] **Step 4: Focus on navigation**
+```vue
+<script setup lang="ts">
+import AppHeader from '@/components/AppHeader.vue'
+import { statusMessage } from '@/utils/announce'
+</script>
 
-Extend the `afterEach` hook from Task 2. In this order:
-1. If the navigation failed (third argument `failure`), do nothing. (Review focus 3.)
-2. Set `document.title` (already there).
-3. On the first page load (`from === START_LOCATION`, imported from `vue-router`), stop here. Moving focus on page load would skip the skip link.
-4. Otherwise, after `nextTick()`, focus the `<h1>` inside `<main>`.
+<template>
+	<a
+		href="#main"
+		class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3"
+	>
+		Hopp til innhold
+	</a>
+	<AppHeader />
+	<main id="main" tabindex="-1" class="px-4 pb-12 focus:outline-none md:px-6 lg:px-8">
+		<RouterView />
+	</main>
+	<div role="status" class="sr-only">{{ statusMessage }}</div>
+</template>
+```
 
-<details><summary>Stuck? Reference</summary>
+- [ ] **Step 4: Add focus on navigation to `router/index.ts`**
+
+The hook skips failed navigations, such as clicking the link to the page you're already on (review focus 3). It sets the title, then stops on the first page load, because moving focus there would skip the skip link. On every other navigation it focuses the page's `<h1>` after `nextTick`.
 
 ```ts
 import { nextTick } from 'vue'
 import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 
-// ...routes...
+declare module 'vue-router' {
+	interface RouteMeta {
+		title?: string
+	}
+}
+
+const router = createRouter({
+	history: createWebHistory(import.meta.env.BASE_URL),
+	routes: [
+		{
+			path: '/',
+			redirect: { name: 'children' },
+		},
+		{
+			path: '/children',
+			name: 'children',
+			component: () => import('@/views/ChildListView.vue'),
+			meta: { title: 'Barn' },
+		},
+		{
+			path: '/children/new',
+			name: 'child-new',
+			component: () => import('@/views/ChildCreateView.vue'),
+			meta: { title: 'Registrer barn' },
+		},
+		{
+			path: '/children/:id',
+			name: 'child',
+			component: () => import('@/views/ChildDetailView.vue'),
+			meta: { title: 'Barn' },
+		},
+		{
+			path: '/:pathMatch(.*)*',
+			name: 'not-found',
+			component: () => import('@/views/NotFoundView.vue'),
+			meta: { title: 'Fant ikke siden' },
+		},
+	],
+})
 
 router.afterEach((to, from, failure) => {
 	if (failure) return
 
-	document.title = to.meta.title ? `${to.meta.title} | Nordpolen Logistikk` : 'Nordpolen Logistikk'
+	document.title = to.meta.title
+		? `${to.meta.title} | Nordpolen Logistikk`
+		: 'Nordpolen Logistikk'
 
 	if (from === START_LOCATION) return
 
@@ -251,9 +487,9 @@ router.afterEach((to, from, failure) => {
 		document.querySelector<HTMLElement>('main h1')?.focus()
 	})
 })
-```
 
-</details>
+export default router
+```
 
 - [ ] **Step 5: Check**
 
@@ -271,7 +507,7 @@ In the browser:
 - Review focus 4, with NVDA on: temporarily add `onMounted(() => { announce('Test'); setTimeout(() => announce('Test'), 1500) })` to `ChildListView.vue`. NVDA says "Test" twice. Then, in a temporary button handler, call `announce('Test er registrert')` followed by `router.push({ name: 'child-new' })`: NVDA reads both the heading and the confirmation. If the confirmation is cut off, lengthen `announce`'s delay. Remove the test code.
 - Windows contrast theme (Settings > Accessibility > Contrast themes): the focus outline is still visible.
 
-- [ ] **Step 6: Get the diff reviewed, then commit**
+- [ ] **Step 6: Commit**
 
 ```bash
 git add frontend/src/utils/announce.ts frontend/src/components/AppHeader.vue frontend/src/App.vue frontend/src/router/index.ts
@@ -290,34 +526,71 @@ git commit -m "Add the app shell with the header, skip link, status region and f
 **Interfaces:**
 - Produces: `LoadingState` (`label?: string`, default "Laster …"), `ErrorState` (`message: string`, `retry?: boolean` default `true`, emits `retry`), `EmptyState` (`message: string`, default slot for an action).
 
-- [ ] **Step 1: `LoadingState.vue`**
+- [ ] **Step 1: Write `LoadingState.vue`**
 
-Shows `label` in `text-text-muted` (check in DevTools that the computed color is slate-400). Visual only: no `role`, because announcing "Laster …" on every fetch is noise.
+Visual only, with no `role`: announcing "Laster …" on every fetch is noise.
 
-Props with a default in Vue 3.5: `const { label = 'Laster …' } = defineProps<{ label?: string }>()`.
+```vue
+<script setup lang="ts">
+const { label = 'Laster …' } = defineProps<{ label?: string }>()
+</script>
 
-- [ ] **Step 2: `ErrorState.vue`**
+<template>
+	<p class="py-6 text-text-muted">{{ label }}</p>
+</template>
+```
 
-- The wrapper has `role="alert"`, so the error is read once when it appears.
-- Shows `message`. When `retry` is true, also shows `<button type="button" class="btn btn-secondary">Prøv igjen</button>`, which emits `retry`.
-- Trap: Vue turns a missing boolean prop into `false`. With a destructure default (`retry = true`) it stays `true` when the parent leaves it out. Check that.
+- [ ] **Step 2: Write `ErrorState.vue`**
 
-- [ ] **Step 3: `EmptyState.vue`**
+`role="alert"` makes a screen reader read the error once when it appears. Vue turns a missing boolean prop into `false`, so the destructure default `retry = true` is what keeps the button when the parent leaves the prop out.
 
-Shows `message` in `text-text-muted`, then `<slot />` (the list page puts a "Registrer barn" link there).
+```vue
+<script setup lang="ts">
+const { message, retry = true } = defineProps<{ message: string; retry?: boolean }>()
+
+const emit = defineEmits<{ retry: [] }>()
+</script>
+
+<template>
+	<div role="alert" class="flex flex-col items-start gap-4 py-6">
+		<p class="max-w-[70ch]">{{ message }}</p>
+		<button v-if="retry" type="button" class="btn btn-secondary" @click="emit('retry')">
+			Prøv igjen
+		</button>
+	</div>
+</template>
+```
+
+- [ ] **Step 3: Write `EmptyState.vue`**
+
+The list page puts a "Registrer barn" link in the slot.
+
+```vue
+<script setup lang="ts">
+const { message } = defineProps<{ message: string }>()
+</script>
+
+<template>
+	<div class="flex flex-col items-start gap-4 py-6">
+		<p class="max-w-[70ch] text-text-muted">{{ message }}</p>
+		<slot />
+	</div>
+</template>
+```
 
 - [ ] **Step 4: Check**
 
 Run: `npm run build`, `npm run lint`, `npm run format:check`. Expected: green.
 
 Temporarily put all three in `ChildListView.vue` under the `PageHeader`: `<LoadingState />`, `<ErrorState message="Kunne ikke hente barna. Prøv igjen." @retry="console.log('retry')" />`, `<ErrorState message="Fant ikke barnet" :retry="false" />` and `<EmptyState message="Ingen barn registrert ennå." />`. Check:
+- `LoadingState`'s computed color is slate-400.
 - The first `ErrorState` has the button, and clicking it logs `retry`. The second has no button.
 - With NVDA on: render the first `ErrorState` behind `v-if="showError"`, set to `true` by a `setTimeout` of about 2 s after mount, and don't move focus. NVDA reads the message when it appears. Removing `role="alert"` makes it silent.
 - 320 px: nothing overflows.
 
 Then restore the view: `git checkout frontend/src/views/ChildListView.vue`.
 
-- [ ] **Step 5: Get the diff reviewed, then commit**
+- [ ] **Step 5: Commit**
 
 ```bash
 git add frontend/src/components/LoadingState.vue frontend/src/components/ErrorState.vue frontend/src/components/EmptyState.vue
@@ -335,17 +608,12 @@ git commit -m "Add the loading, error and empty state components"
 - Consumes: `.input` from Task 1.
 - Produces: `FormField` with props `label: string`, `id: string`, `error?: string`, and a scoped default slot that gets `{ id: string; describedby: string | undefined; invalid: boolean }`.
 
-- [ ] **Step 1: Write it**
+- [ ] **Step 1: Write `FormField.vue`**
 
-- `<label :for="id">` with the label text, set apart from the input (weight or `text-text-muted`, so it reads as a label).
-- The slot, passing `id`, `describedby` and `invalid`.
-- When `error` is set: `<p :id="`${id}-error`">` with the error text, in `text-naughty`.
-- `describedby` is `${id}-error` when there is an error, otherwise `undefined` (Vue then leaves the attribute out). `invalid` is `true` when there is an error.
-- Type the slot with `defineSlots`, so the caller gets type-checked props.
+`describedby` is `undefined` when there is no error, so Vue leaves the attribute out. `defineSlots` types the slot props, so the caller gets them type-checked.
 
-<details><summary>Stuck? Reference for the script</summary>
-
-```ts
+```vue
+<script setup lang="ts">
 import { computed } from 'vue'
 
 const { label, id, error } = defineProps<{ label: string; id: string; error?: string }>()
@@ -355,11 +623,18 @@ defineSlots<{
 }>()
 
 const describedby = computed(() => (error ? `${id}-error` : undefined))
+</script>
+
+<template>
+	<div class="flex flex-col gap-2">
+		<label :for="id" class="font-medium text-text-muted">{{ label }}</label>
+		<slot :id="id" :describedby="describedby" :invalid="Boolean(error)" />
+		<p v-if="error" :id="`${id}-error`" class="text-naughty">{{ error }}</p>
+	</div>
+</template>
 ```
 
-</details>
-
-How the caller uses it (from the spec):
+How a view uses it (from the spec):
 
 ```vue
 <FormField v-slot="{ id, describedby, invalid }" label="Navn" id="name" :error="errors.name">
@@ -371,7 +646,7 @@ How the caller uses it (from the spec):
 
 Run: `npm run build`, `npm run lint`, `npm run format:check`. Expected: green.
 
-Temporarily add the caller example to `ChildCreateView.vue`, with `:error="'Navn må fylles ut'"` and a `<button class="btn btn-primary">Lagre</button>` in one row beside the input. Check:
+Temporarily add the usage example to `ChildCreateView.vue`, with `:error="'Navn må fylles ut'"` and a `<button class="btn btn-primary">Lagre</button>` in one row beside the input. Check:
 - Clicking the label focuses the input.
 - In DevTools, the input's `aria-describedby` matches the `<p>`'s `id`, and `aria-invalid="true"`.
 - NVDA reads the label, then the error.
@@ -380,7 +655,7 @@ Temporarily add the caller example to `ChildCreateView.vue`, with `:error="'Navn
 
 Then restore the view: `git checkout frontend/src/views/ChildCreateView.vue`.
 
-- [ ] **Step 3: Get the diff reviewed, then commit**
+- [ ] **Step 3: Commit**
 
 ```bash
 git add frontend/src/components/FormField.vue
@@ -408,34 +683,128 @@ git commit -m "Add FormField, which links each input to its label and error"
   - `getChildren(): Promise<Child[]>`, `getChild(id: string): Promise<Child>`, `createChild(input: ChildInput): Promise<Child>`
   - `formatDate(iso: string): string`, `todayIso(): string`
 
-- [ ] **Step 1: `types/child.ts`**
+- [ ] **Step 1: Write `types/child.ts`**
 
-The three types above. `score` and `status` come from #22 (status names as in issue #7). Until #22 is merged they are `undefined` at runtime; #7 owns how they are shown.
+`score` and `status` come from #22, with the status names from issue #7. #7 owns how they are shown.
 
-- [ ] **Step 2: `services/api.ts`**
+```ts
+export type ChildStatus = 'Nice' | 'UnderReview' | 'Naughty'
 
-What `request` does:
-1. Calls `fetch('/api' + path, …)` with `Accept: application/json`, and `Content-Type: application/json` when there is a body.
-2. If `fetch` itself throws (network down), throws `new ApiError(0, …)`.
-3. If the response isn't `ok`: reads the body as JSON **only** if `content-type` contains `json`, inside `try/catch` (an empty or cut-off JSON body must not escape as a `SyntaxError`), and takes `errors` from it. Then throws `new ApiError(res.status, `HTTP ${res.status}`, errors)`. The message is a fixed string, never response text, so a backend stack trace can't reach the UI. (Review focus 2: with the backend stopped, the body is empty text.)
-4. On 204, returns `undefined as T`.
-5. Otherwise, returns `res.json()`.
+export interface Child {
+	id: string
+	name: string
+	birthDate: string
+	country: string
+	age: number
+	score: number
+	status: ChildStatus
+}
 
-Write `ApiError` with plain fields assigned in the constructor (`this.status = status`), not TypeScript parameter properties. That keeps it readable for the whole team.
+export interface ChildInput {
+	name: string
+	birthDate: string
+	country: string
+}
+```
 
-- [ ] **Step 3: `services/children.ts`**
+- [ ] **Step 2: Write `services/api.ts`**
 
-Three one-line functions that call `request`. Ids go into the path with `encodeURIComponent(id)`. `createChild` sends `method: 'POST'` and `body: JSON.stringify(input)`.
+A failed `fetch` (network down) becomes `ApiError` with status 0. On an error response, the body is parsed only when `content-type` contains `json`, and inside `try/catch`, because with the backend stopped Vite's proxy answers 502 with an empty text body (review focus 2). The message is a fixed `HTTP <status>`, never response text, so a backend stack trace can't reach the UI. `ApiError` uses plain fields assigned in the constructor rather than TypeScript parameter properties, so it reads the same for everyone on the team.
 
-- [ ] **Step 4: `utils/format.ts`**
+```ts
+export class ApiError extends Error {
+	status: number
+	errors?: Record<string, string[]>
 
-- `formatDate('2018-03-05')` returns `'05.03.2018'` by splitting on `-`. Never `new Date(iso)`: that reads it as UTC midnight and can show the wrong day.
-- `todayIso()` builds `YYYY-MM-DD` from `getFullYear()`, `getMonth() + 1` and `getDate()`, padded with `padStart(2, '0')`. Never `toISOString()`: that gives the UTC date, which is still yesterday between midnight and 01:00.
-- `noUncheckedIndexedAccess` is on, so the parts from `split` are `string | undefined`. Decide what `formatDate` returns for a string that isn't a date (for example, the input unchanged).
+	constructor(status: number, message: string, errors?: Record<string, string[]>) {
+		super(message)
+		this.name = 'ApiError'
+		this.status = status
+		this.errors = errors
+	}
+}
+
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+	const headers = new Headers(init.headers)
+	headers.set('Accept', 'application/json')
+	if (init.body !== undefined) {
+		headers.set('Content-Type', 'application/json')
+	}
+
+	let res: Response
+	try {
+		res = await fetch(`/api${path}`, { ...init, headers })
+	} catch {
+		throw new ApiError(0, 'Network error')
+	}
+
+	if (!res.ok) {
+		let errors: Record<string, string[]> | undefined
+		if (res.headers.get('content-type')?.includes('json')) {
+			try {
+				const body = await res.json()
+				errors = body?.errors
+			} catch {
+				// An empty or cut-off JSON body: keep errors undefined.
+			}
+		}
+		throw new ApiError(res.status, `HTTP ${res.status}`, errors)
+	}
+
+	if (res.status === 204) {
+		return undefined as T
+	}
+
+	return res.json()
+}
+```
+
+- [ ] **Step 3: Write `services/children.ts`**
+
+```ts
+import { request } from '@/services/api'
+import type { Child, ChildInput } from '@/types/child'
+
+export function getChildren(): Promise<Child[]> {
+	return request<Child[]>('/children')
+}
+
+export function getChild(id: string): Promise<Child> {
+	return request<Child>(`/children/${encodeURIComponent(id)}`)
+}
+
+export function createChild(input: ChildInput): Promise<Child> {
+	return request<Child>('/children', { method: 'POST', body: JSON.stringify(input) })
+}
+```
+
+- [ ] **Step 4: Write `utils/format.ts`**
+
+`formatDate` splits the string instead of using `new Date(iso)`, which reads it as UTC midnight and can show the wrong day. A string that isn't three parts comes back unchanged. `todayIso` uses local time, because `toISOString()` gives the UTC date, which is still yesterday between midnight and 01:00.
+
+```ts
+export function formatDate(iso: string): string {
+	const [year, month, day, ...rest] = iso.split('-')
+	if (!year || !month || !day || rest.length > 0) return iso
+	return `${day}.${month}.${year}`
+}
+
+export function todayIso(): string {
+	const now = new Date()
+	const year = now.getFullYear()
+	const month = String(now.getMonth() + 1).padStart(2, '0')
+	const day = String(now.getDate()).padStart(2, '0')
+	return `${year}-${month}-${day}`
+}
+```
 
 - [ ] **Step 5: Update the spec**
 
-In the spec's "Data fetching" section, change the `Child` type to include `score: number; status: 'Nice' | 'UnderReview' | 'Naughty'`.
+In the spec's "Data fetching" section, the "Types" bullet becomes:
+
+```markdown
+- **Types** mirror the backend DTOs. `Child` is `{ id: string; name: string; birthDate: string; country: string; age: number; score: number; status: 'Nice' | 'UnderReview' | 'Naughty' }`; `ChildInput` is `{ name: string; birthDate: string; country: string }`. `birthDate` stays an ISO string (`2018-03-05`) all the way.
+```
 
 - [ ] **Step 6: Check**
 
@@ -455,15 +824,15 @@ onMounted(async () => {
 ```
 
 Check:
-- With the API running: `05.03.2018`, today's date, and an array of children with `age` (plus `score` and `status` once #22 is merged).
+- With the API running: `05.03.2018`, today's date, and an array of children with `age`, `score` and `status`.
 - Review focus 2: stop the API (stop `npm run dev` and start only `npm run web`), reload: `true 502`, no JSON error in the console.
 - Offline: load `/children` online and visit `/children/new` once. Then set DevTools Network to Offline, click "Registrer barn", then "Barn". The view remounts from cached modules and logs `true 0`.
 - Swap in `getChild('abc')`: `true 404`.
-- Swap in `createChild({ name: '', birthDate: '2030-01-01', country: '' })`: `true 400`, and log `(e as ApiError).errors` to see the keys. This one is rejected by the backend, so nothing is written to the shared database.
+- Swap in `createChild({ name: '', birthDate: '2030-01-01', country: '' })`: `true 400`, and log `(e as ApiError).errors` to see the keys. The backend rejects this one, so nothing is written to the shared database.
 
 Then restore the view: `git checkout frontend/src/views/ChildListView.vue`.
 
-- [ ] **Step 7: Get the diff reviewed, then commit**
+- [ ] **Step 7: Commit**
 
 ```bash
 git add frontend/src/types frontend/src/services frontend/src/utils/format.ts docs/specs/2026-12-15-frontend-frame.md
@@ -482,7 +851,7 @@ git commit -m "Add the child types, the API wrapper, the children service and da
 - `npm run build`, `npm run lint`, `npm run format:check`: green.
 - Every page (`/children`, `/children/new`, `/children/abc`, `/foo`) at 320, 768, 1024, 1280, 1600 and 1920 px, and at 320 px with 200 % text-only zoom: nothing overflows or gets clipped.
 - Keyboard: Tab reaches the skip link first, then the nav, then the page. Every control shows the focus outline, and a primary button keeps a visible border, also in a Windows contrast theme. After a nav click, focus is on the `<h1>`.
-- NVDA: a nav click reads the new heading. (NVDA doesn't read `document.title` changes in a single-page app; the tab title is checked visually in Task 2.)
+- NVDA: a nav click reads the new heading. NVDA doesn't read `document.title` changes in a single-page app, so the tab title is checked visually in Task 2.
 
 - [ ] **Step 2: Code review**
 
