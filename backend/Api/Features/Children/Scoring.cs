@@ -3,7 +3,7 @@ namespace Api.Features.Children;
 public enum BehaviourStatus
 {
 	Nice,
-	Neutral,
+	UnderReview,
 	Naughty,
 }
 
@@ -13,7 +13,7 @@ public static class Scoring
 		score switch
 		{
 			> 0 => BehaviourStatus.Nice,
-			0 => BehaviourStatus.Neutral,
+			0 => BehaviourStatus.UnderReview,
 			_ => BehaviourStatus.Naughty,
 		};
 }
