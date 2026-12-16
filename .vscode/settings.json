@@ -2,6 +2,7 @@
 	"editor.formatOnSave": true,
 	"editor.formatOnSaveMode": "file",
 	"biome.enabled": false,
+	"css.lint.unknownAtRules": "ignore",
 	"[vue]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
 	"[typescript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
 	"[javascript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
