@@ -14,7 +14,7 @@ public record Event
 
 public record EventRequest
 {
-	[Required]
+	[Required, MaxLength(500)]
 	public required string Description { get; init; }
 	public required DateOnly Date { get; init; }
 

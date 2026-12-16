@@ -1,3 +1,4 @@
+-- Test data. Run it right after schema.sql (or use npm run db:reset): running it twice duplicates every child and its events.
 INSERT INTO child (name, birth_date, country)
 VALUES
   ('Emma', '2018-03-05', 'Norge'),
