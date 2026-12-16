@@ -139,10 +139,15 @@ async function load() {
 	try {
 		children.value = await getChildren()
 	} catch {
-		error.value = 'Kunne ikke hente barna. Prøv igjen.'
+		error.value = 'Kunne ikke hente barna.'
 	} finally {
 		loading.value = false
 	}
+}
+
+function retry() {
+	document.querySelector<HTMLElement>('main h1')?.focus()
+	load()
 }
 
 onMounted(load)
@@ -151,11 +156,13 @@ onMounted(load)
 <template>
 	<PageHeader title="Barn" />
 	<LoadingState v-if="loading" />
-	<ErrorState v-else-if="error" :message="error" @retry="load" />
+	<ErrorState v-else-if="error" :message="error" @retry="retry" />
 	<EmptyState v-else-if="children.length === 0" message="Ingen barn registrert ennå." />
 	<!-- the list itself -->
 </template>
 ```
+
+`retry` moves focus to the page heading before it reloads. The retry button disappears while the view is loading, and without this, focus falls back to `<body>` and a keyboard or screen-reader user loses their place. The error message names the problem only, because the button already says "Prøv igjen". A list rendered as a `<ul>` gets `role="list"`, because Safari drops the list role when Tailwind removes the bullets.
 
 We write this out in each view instead of hiding it in a composable. It's a few lines, and everyone can see the whole data flow from the button to the database in one file.
 
