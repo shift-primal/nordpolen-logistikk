@@ -48,7 +48,7 @@ router.afterEach((to, from, failure) => {
 		? `${to.meta.title} | Nordpolen Logistikk`
 		: 'Nordpolen Logistikk'
 
-	if (from === START_LOCATION) return
+	if (from === START_LOCATION || to.path === from.path) return
 
 	nextTick(() => {
 		document.querySelector<HTMLElement>('main h1')?.focus()

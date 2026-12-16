@@ -1,6 +1,7 @@
 export function formatDate(iso: string): string {
-	const [year, month, day, ...rest] = iso.split('-')
-	if (!year || !month || !day || rest.length > 0) return iso
+	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+	if (!match) return iso
+	const [, year, month, day] = match
 	return `${day}.${month}.${year}`
 }
 

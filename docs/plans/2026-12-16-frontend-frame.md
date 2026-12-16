@@ -428,7 +428,7 @@ import { statusMessage } from '@/utils/announce'
 
 - [ ] **Step 4: Add focus on navigation to `router/index.ts`**
 
-The hook skips failed navigations, such as clicking the link to the page you're already on (review focus 3). It sets the title, then stops on the first page load, because moving focus there would skip the skip link. On every other navigation it focuses the page's `<h1>` after `nextTick`.
+The hook skips failed navigations, such as clicking the link to the page you're already on (review focus 3). It sets the title, then stops on the first page load, because moving focus there would skip the skip link. It also stops when only the hash or query changes, so the skip link's jump to `#main` keeps focus in `<main>`. On every other navigation it focuses the page's `<h1>` after `nextTick`.
 
 ```ts
 import { nextTick } from 'vue'
@@ -481,7 +481,7 @@ router.afterEach((to, from, failure) => {
 		? `${to.meta.title} | Nordpolen Logistikk`
 		: 'Nordpolen Logistikk'
 
-	if (from === START_LOCATION) return
+	if (from === START_LOCATION || to.path === from.path) return
 
 	nextTick(() => {
 		document.querySelector<HTMLElement>('main h1')?.focus()
@@ -780,12 +780,13 @@ export function createChild(input: ChildInput): Promise<Child> {
 
 - [ ] **Step 4: Write `utils/format.ts`**
 
-`formatDate` splits the string instead of using `new Date(iso)`, which reads it as UTC midnight and can show the wrong day. A string that isn't three parts comes back unchanged. `todayIso` uses local time, because `toISOString()` gives the UTC date, which is still yesterday between midnight and 01:00.
+`formatDate` splits the string instead of using `new Date(iso)`, which reads it as UTC midnight and can show the wrong day. A string that isn't exactly `YYYY-MM-DD` (a datetime, say) comes back unchanged. `todayIso` uses local time, because `toISOString()` gives the UTC date, which is still yesterday between midnight and 01:00.
 
 ```ts
 export function formatDate(iso: string): string {
-	const [year, month, day, ...rest] = iso.split('-')
-	if (!year || !month || !day || rest.length > 0) return iso
+	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+	if (!match) return iso
+	const [, year, month, day] = match
 	return `${day}.${month}.${year}`
 }
 
