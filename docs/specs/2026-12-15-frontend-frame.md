@@ -113,7 +113,7 @@ src/
     └── announce.ts       announce()
 ```
 
-- **Types** mirror the backend DTOs. `Child` is `{ id: string; name: string; birthDate: string; country: string; age: number }`; `ChildInput` is `{ name: string; birthDate: string; country: string }`. `birthDate` stays an ISO string (`2018-03-05`) all the way.
+- **Types** mirror the backend DTOs. `Child` is `{ id: string; name: string; birthDate: string; country: string; age: number; score: number; status: 'Nice' | 'UnderReview' | 'Naughty' }`; `ChildInput` is `{ name: string; birthDate: string; country: string }`. `birthDate` stays an ISO string (`2018-03-05`) all the way.
 - **`api.ts`** wraps `fetch` for `/api` (Vite proxies it to the backend). It sends and reads JSON and returns `undefined` on 204. On anything that isn't 2xx it throws an `ApiError` with `status` and, when present, the backend's validation `errors`. It only parses the error body when `content-type` contains `json`: with the backend stopped, Vite's proxy answers 502 with an empty text body. A `fetch` that fails outright (network down) becomes an `ApiError` with `status: 0`.
 - **One service file per feature.** Views never call `fetch` directly; they call a service function. Events (#6) get `services/events.ts` the same way. Ids go into paths through `encodeURIComponent(id)`.
 - **API data is rendered with `{{ }}` only, never `v-html`.** Vue escapes interpolation; `v-html` would let a child's name run as HTML.
