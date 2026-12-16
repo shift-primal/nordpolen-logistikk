@@ -1,6 +1,22 @@
--- Test data for the child table. Run it right after schema.sql: running it twice inserts every child twice.
 INSERT INTO child (name, birth_date, country)
 VALUES
   ('Emma', '2018-03-05', 'Norge'),
   ('Lucas', '2016-12-20', 'Sverige'),
   ('Sofia', '2019-12-14', 'Finland');
+
+INSERT INTO event (child_id, description, date, points)
+SELECT c.id, e.description, e.date::date, e.points
+FROM (
+  VALUES
+    ('Emma', 'Hjalp bestemor med å bære handleposer', '2026-02-14', 5),
+    ('Emma', 'Ryddet rommet uten å bli spurt', '2026-06-03', 3),
+    ('Emma', 'Gjemte brokkoli under bordet', '2026-10-21', -2),
+    ('Lucas', 'Delte matpakken med en venn', '2026-01-09', 4),
+    ('Lucas', 'Kranglet med søsteren sin', '2026-04-17', -4),
+    ('Lucas', 'Gikk tur med hunden til naboen', '2026-08-25', 2),
+    ('Lucas', 'Glemte å pusse tennene en hel uke', '2026-11-02', -2),
+    ('Sofia', 'Malte på stueveggen', '2026-03-12', -6),
+    ('Sofia', 'Sa unnskyld og hjalp til med å vaske', '2026-03-13', 2),
+    ('Sofia', 'Spiste opp julekakene før jul', '2026-12-01', -3)
+) AS e(child_name, description, date, points)
+JOIN child c ON c.name = e.child_name;
