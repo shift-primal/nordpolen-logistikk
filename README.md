@@ -13,47 +13,46 @@
 - [.NET 10 SDK](https://dotnet.microsoft.com/)
 - [Node.js](https://nodejs.org/) (`^22.18.0 || >=24.12.0`)
 
+Alle kommandoer kjøres fra rotmappen. Installer avhengigheter én gang (dette installerer også frontend, som er et npm workspace):
+
+```bash
+npm install
+```
+
 ### 1. Database (Neon)
 
-Add connection stringen:
+Backend og `npm run db:*`-kommandoene leser `DATABASE_URL` fra `.env` i rotmappen. Kopier `.env.example` til `.env` og lim inn connection URL-en (`postgresql://...`) fra Neon-dashboardet. `.env` er gitignored.
+
+Opprett tabellen og testdataene:
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<connection-string>" --project backend/Api
+npm run db:reset
 ```
 
-Alternativt kan du opprette `backend/Api/appsettings.Local.json` (denne er gitignored by default)
+`db:reset` kjører `database/schema.sql` og så `database/seed.sql`. `schema.sql` sletter tabellen med alle data, så kjør den bare når dere vil starte på nytt.
 
-Opprett tabellen og testdataene i Neon SQL Editor: kjør først `database/schema.sql`, så `database/seed.sql`. `schema.sql` sletter tabellen med alle data, så kjør den bare når dere vil starte på nytt.
-
-### 2. Backend
+### 2. Start appen
 
 ```bash
-dotnet run --project backend/Api
-```
-
-- API: `http://localhost:5257`
-- OpenAPI / Scalar: `http://localhost:5257/scalar/v1`
-
-### 3. Frontend
-
-```bash
-cd frontend
-npm install
 npm run dev
 ```
 
+Starter backend og frontend samtidig. Bruk `npm run api` eller `npm run web` for å starte bare den ene.
+
+- API: `http://localhost:5257`
+- OpenAPI / Scalar: `http://localhost:5257/scalar/v1`
 - Frontend: `http://localhost:5173` (`/api/*` proxies til `http://localhost:5257`)
 
 ## Kommandoer
 
-### Frontend (`cd frontend`)
-
-- `npm run dev` — start Vite dev-server
-- `npm run build` — type-check + bygg
+- `npm run dev` — start backend og frontend
+- `npm run api` — start backend (`dotnet run`)
+- `npm run web` — start Vite dev-server
+- `npm run build` — bygg backend, så type-check + bygg frontend
+- `npm run build:api` / `npm run build:web` — bygg bare backend / frontend
 - `npm run type-check` — kjør `vue-tsc`
 - `npm run lint` — kjør Oxlint
 - `npm run format` / `npm run format:check` — formater / sjekk med Oxfmt
-
-### Backend
-
-- `dotnet build backend/Api.sln`
+- `npm run db:schema` — kjør `database/schema.sql` (sletter tabellen og alle data)
+- `npm run db:seed` — kjør `database/seed.sql`
+- `npm run db:reset` — kjør begge
