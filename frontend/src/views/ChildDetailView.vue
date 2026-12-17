@@ -7,6 +7,7 @@ import EventForm from '@/components/EventForm.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
+import WishList from '@/components/WishList.vue'
 import { ApiError } from '@/services/api'
 import { getChild } from '@/services/children'
 import { getEvents } from '@/services/events'
@@ -147,5 +148,11 @@ async function onEventCreated(event: ChildEvent) {
 				<EventForm :child-id="child.id" @created="onEventCreated" />
 			</section>
 		</div>
+
+		<!-- Spans both columns: the wish grid adds its own columns on wide screens. -->
+		<section aria-labelledby="wishes-heading" class="min-w-0 lg:col-span-2">
+			<h2 id="wishes-heading" class="mb-4 text-lg font-semibold">Ønsker</h2>
+			<WishList :child-id="child.id" />
+		</section>
 	</div>
 </template>
