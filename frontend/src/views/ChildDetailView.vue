@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import EventForm from '@/components/EventForm.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import { ApiError } from '@/services/api'
@@ -23,6 +24,16 @@ onMounted(async () => {
 		loading.value = false
 	}
 })
+
+// A new event changes the score and maybe the status, so fetch the child again.
+async function onEventCreated() {
+	if (!child.value) return
+	try {
+		child.value = await getChild(child.value.id)
+	} catch {
+		// The event is saved. The old score stays until the next page load.
+	}
+}
 </script>
 
 <template>
@@ -36,5 +47,10 @@ onMounted(async () => {
 		<p><strong>Land:</strong> {{ child.country }}</p>
 		<p><strong>Poeng:</strong> {{ child.score }}</p>
 		<p><strong>Status:</strong> <StatusBadge :status="child.status" /></p>
+
+		<section aria-labelledby="new-event-heading" class="mt-8 pb-6">
+			<h2 id="new-event-heading" class="mb-4 text-lg font-semibold">Ny hendelse</h2>
+			<EventForm :child-id="child.id" @created="onEventCreated" />
+		</section>
 	</div>
 </template>
