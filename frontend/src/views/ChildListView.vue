@@ -4,6 +4,7 @@ import EmptyState from '@/components/EmptyState.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import StatusBadge from '@/components/StatusBadge.vue'
 import { getChildren } from '@/services/children'
 import type { Child } from '@/types/child'
 
@@ -57,6 +58,7 @@ onMounted(load)
 				{{ child.name }}
 			</RouterLink>
 			<p class="text-text-muted">{{ child.age }} år, {{ child.country }}</p>
+			<StatusBadge :status="child.status" class="mt-2" />
 		</li>
 	</ul>
 </template>
