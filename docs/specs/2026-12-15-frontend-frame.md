@@ -39,8 +39,8 @@ App.vue
 
 - **`App.vue`** holds the skip link, the header, `<main>` and one status region. `<main>` has side padding (`px-4`, `md:px-6`, `lg:px-8`) and **no max width**, so wide screens get more columns instead of empty gutters. Text blocks and forms carry their own caps (forms about 40rem, running text about 70ch).
 - **Skip link** is `sr-only` until it gets focus (`focus:not-sr-only`), then shows at the top left.
-- **`AppHeader.vue`** has a 4 px Christmas-red band along its top edge (`border-t-4 border-brand`) and shows the brand "Nordpolen Logistikk" (links to `/children`) and the nav links "Barn" and "Registrer barn". At 320 px the brand sits on the first row and the nav wraps below it; from 768 px they share one row. With two or three links we don't need a hamburger menu. Brand and nav links are at least 44 px tall (`min-h-11`).
-- **Active link:** `RouterLink` sets `aria-current="page"` on the exact match, and we style `nav [aria-current="page"]`. The selector is scoped to the nav because the brand also links to `/children` and gets the same attribute.
+- **`AppHeader.vue`** has a 4 px Christmas-red band along its top edge (`border-t-4 border-brand`) and shows the brand "Nordpolen Logistikk" (links to `/`, the dashboard) and the nav links "Oversikt", "Barn" and "Registrer barn". At 320 px the brand sits on the first row and the nav wraps below it; from 768 px they share one row. With two or three links we don't need a hamburger menu. Brand and nav links are at least 44 px tall (`min-h-11`).
+- **Active link:** `RouterLink` sets `aria-current="page"` on the exact match, and we style `nav [aria-current="page"]`. The selector is scoped to the nav because the brand also links to `/` and gets the same attribute there.
 - **Pages** start with `PageHeader` (the page's `<h1>` with `tabindex="-1"` so focus can land on it, plus an optional action like "Registrer barn" on the list page). `PageHeader` always renders above the loading, error and empty states, so the `<h1>` exists while data loads.
 
 Column guidance for pages (each page owner decides the details):
