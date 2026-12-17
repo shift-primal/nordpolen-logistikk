@@ -1,4 +1,5 @@
 DROP TABLE IF EXISTS event;
+DROP TABLE IF EXISTS wish;
 DROP TABLE IF EXISTS child;
 
 CREATE TABLE child (
@@ -18,4 +19,16 @@ CREATE TABLE event (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE wish (
+	id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+	child_id UUID NOT NULL REFERENCES child(id) ON DELETE CASCADE,
+	title TEXT NOT NULL,
+	description TEXT,
+	priority INT NOT NULL CHECK (priority BETWEEN 1 AND 3),
+	status TEXT NOT NULL DEFAULT 'pending'
+		CHECK (status IN ('pending', 'approved', 'rejected')),
+	created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE INDEX event_child_id_idx ON event (child_id);
+CREATE INDEX wish_child_id_idx ON wish (child_id);
