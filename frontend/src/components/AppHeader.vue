@@ -6,7 +6,7 @@
 			class="flex flex-wrap items-center gap-x-4 px-4 py-2 md:flex-nowrap md:justify-between md:px-6 lg:px-8"
 		>
 			<RouterLink
-				:to="{ name: 'children' }"
+				:to="{ name: 'dashboard' }"
 				class="inline-flex min-h-11 items-center gap-2 font-semibold"
 			>
 				<span
@@ -27,6 +27,12 @@
 				Nordpolen Logistikk
 			</RouterLink>
 			<nav aria-label="Hovedmeny" class="flex flex-wrap">
+				<RouterLink
+					:to="{ name: 'dashboard' }"
+					class="inline-flex min-h-11 min-w-11 items-center justify-center px-3 aria-[current=page]:text-accent aria-[current=page]:underline aria-[current=page]:underline-offset-4"
+				>
+					Oversikt
+				</RouterLink>
 				<RouterLink
 					:to="{ name: 'children' }"
 					class="inline-flex min-h-11 min-w-11 items-center justify-center px-3 aria-[current=page]:text-accent aria-[current=page]:underline aria-[current=page]:underline-offset-4"

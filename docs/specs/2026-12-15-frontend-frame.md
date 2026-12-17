@@ -10,13 +10,13 @@ The shared frame every page builds on: layout, navigation, colors, shared compon
 - **Look:** a calm, dark admin tool. Frost blue marks everything clickable, and a deep Christmas red gives the header some Christmas feel. A fuller Christmas theme can come later if we have time.
 - **Screens:** works from a 320 px phone to a 3440 px ultrawide. We test at 320, 768, 1024, 1280, 1600 and 1920 px, plus 3440 px if someone has the screen.
 - **UI text** is Norwegian (`<html lang="nb">`, PR #18); code, file names and comments are English.
-- **Out of scope:** light theme, search and filter, edit and delete in the UI, dashboard. Each can be added later without changing the frame.
+- **Out of scope:** light theme, search and filter, edit and delete in the UI. Each can be added later without changing the frame.
 
 ## Routes
 
 | Path | Name | View | Title (`meta.title`) | Issue |
 | --- | --- | --- | --- | --- |
-| `/` | | redirects to `children` | | |
+| `/` | `dashboard` | `DashboardView.vue` | Oversikt | #40 |
 | `/children` | `children` | `ChildListView.vue` | Barn | #4 |
 | `/children/new` | `child-new` | `ChildCreateView.vue` | Registrer barn | #3 |
 | `/children/:id` | `child` | `ChildDetailView.vue` | Barn | #5, later #6 and #7 |
