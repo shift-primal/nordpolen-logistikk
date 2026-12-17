@@ -56,6 +56,10 @@ async function focusFirstError() {
 
 // The backend names fields in PascalCase (`Points`), the form in camelCase.
 async function showErrors(e: unknown) {
+	if (e instanceof ApiError && e.status === 404) {
+		error.value = 'Barnet finnes ikke lenger.'
+		return
+	}
 	if (e instanceof ApiError && e.status === 400 && e.errors) {
 		for (const key of Object.keys(e.errors)) {
 			const field = fields.find((f) => f === key.toLowerCase())
@@ -111,6 +115,7 @@ async function submit() {
 				rows="3"
 				required
 				maxlength="500"
+				:readonly="submitting"
 				:aria-describedby="describedby"
 				:aria-invalid="invalid"
 			></textarea>
@@ -129,6 +134,7 @@ async function submit() {
 					class="input"
 					type="date"
 					required
+					:readonly="submitting"
 					:aria-describedby="describedby"
 					:aria-invalid="invalid"
 				/>
@@ -149,6 +155,7 @@ async function submit() {
 					min="-10"
 					max="10"
 					step="1"
+					:readonly="submitting"
 					:aria-describedby="describedby"
 					:aria-invalid="invalid"
 				/>
@@ -158,7 +165,8 @@ async function submit() {
 		<p v-if="error" role="alert">{{ error }}</p>
 
 		<div>
-			<button type="submit" class="btn btn-primary" :disabled="submitting">
+			<!-- aria-disabled, not disabled: a disabled button drops keyboard focus. -->
+			<button type="submit" class="btn btn-primary" :aria-disabled="submitting">
 				Legg til hendelse
 			</button>
 		</div>

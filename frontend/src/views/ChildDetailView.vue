@@ -26,10 +26,15 @@ onMounted(async () => {
 })
 
 // A new event changes the score and maybe the status, so fetch the child again.
+// Only the newest fetch counts, in case two saves finish out of order.
+let latestRefresh = 0
+
 async function onEventCreated() {
 	if (!child.value) return
+	const refresh = ++latestRefresh
 	try {
-		child.value = await getChild(child.value.id)
+		const fresh = await getChild(child.value.id)
+		if (refresh === latestRefresh) child.value = fresh
 	} catch {
 		// The event is saved. The old score stays until the next page load.
 	}
