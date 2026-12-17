@@ -40,7 +40,8 @@
 		border-radius: var(--radius-md);
 		font-weight: var(--font-weight-medium);
 
-		&:disabled {
+		&:disabled,
+		&[aria-disabled='true'] {
 			opacity: 0.6;
 			cursor: not-allowed;
 		}
