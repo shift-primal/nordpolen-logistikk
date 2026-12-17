@@ -20,3 +20,17 @@ FROM (
     ('Sofia', 'Spiste opp julekakene før jul', '2026-12-01', -3)
 ) AS e(child_name, description, date, points)
 JOIN child c ON c.name = e.child_name;
+
+INSERT INTO wish (child_id, title, description, priority, status)
+SELECT c.id, w.title, w.description, w.priority, w.status
+FROM (
+  VALUES
+    ('Emma', 'LEGO-togbane', 'Den med bro og tunnel', 1, 'approved'),
+    ('Emma', 'Akebrett', NULL, 2, 'pending'),
+    ('Emma', 'Mobiltelefon', 'For ung for egen telefon', 3, 'rejected'),
+    ('Lucas', 'Fotballsko', 'Størrelse 34', 1, 'pending'),
+    ('Lucas', 'Tegnesett', NULL, 2, 'pending'),
+    ('Sofia', 'Dukkehus', 'Med møbler', 1, 'approved'),
+    ('Sofia', 'Sparkesykkel', 'Rosa', 2, 'pending')
+) AS w(child_name, title, description, priority, status)
+JOIN child c ON c.name = w.child_name;
