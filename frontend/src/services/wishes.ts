@@ -5,6 +5,10 @@ export function getWishes(childId: string): Promise<Wish[]> {
 	return request<Wish[]>(`/children/${encodeURIComponent(childId)}/wishes`)
 }
 
+export function getWish(id: string): Promise<Wish> {
+	return request<Wish>(`/wishes/${encodeURIComponent(id)}`)
+}
+
 export function createWish(childId: string, input: WishInput): Promise<Wish> {
 	return request<Wish>(`/children/${encodeURIComponent(childId)}/wishes`, {
 		method: 'POST',

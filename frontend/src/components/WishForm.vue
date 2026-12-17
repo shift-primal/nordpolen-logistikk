@@ -129,11 +129,13 @@ async function submit() {
 				:error="errors.priority"
 				v-slot="{ id, describedby, invalid }"
 			>
+				<!-- A select ignores readonly, so it is disabled while saving instead. -->
 				<select
 					:id="id"
 					v-model.number="form.priority"
 					class="input"
 					required
+					:disabled="submitting"
 					:aria-describedby="describedby"
 					:aria-invalid="invalid"
 				>

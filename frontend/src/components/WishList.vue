@@ -5,7 +5,7 @@ import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import WishForm from '@/components/WishForm.vue'
 import { ApiError } from '@/services/api'
-import { approveWish, getWishes, rejectWish } from '@/services/wishes'
+import { approveWish, getWish, getWishes, rejectWish } from '@/services/wishes'
 import type { Wish, WishStatus } from '@/types/wish'
 import { announce } from '@/utils/announce'
 
@@ -44,15 +44,37 @@ function onCreated(wish: Wish) {
 	wishes.value = [wish, ...wishes.value]
 }
 
-function titleId(wish: Wish): string {
-	return `wish-${wish.id}-title`
+function titleId(id: string): string {
+	return `wish-${id}-title`
 }
 
-// The backend writes the refusal for the user (`detail`), so show it as it is.
-function actionMessage(e: unknown): string {
-	if (e instanceof ApiError && e.status === 409 && e.detail) return e.detail
-	if (e instanceof ApiError && e.status === 404) return 'Ønsket finnes ikke lenger.'
-	return 'Kunne ikke lagre valget akkurat nå. Prøv igjen senere.'
+function replaceWish(updated: Wish) {
+	wishes.value = wishes.value.map((w) => (w.id === updated.id ? updated : w))
+}
+
+function removeWish(id: string) {
+	wishes.value = wishes.value.filter((w) => w.id !== id)
+	delete actionErrors[id]
+	announce('Ønsket finnes ikke lenger')
+}
+
+// A 409 can mean someone else decided first, so show the wish as it is now.
+async function refreshWish(id: string) {
+	try {
+		replaceWish(await getWish(id))
+	} catch (e) {
+		if (e instanceof ApiError && e.status === 404) removeWish(id)
+	}
+}
+
+// Keep focus where the user is. Only when the clicked button is gone (focus fell to
+// body), move it to the wish, or to the form heading when the wish is gone too.
+async function keepFocus(id: string) {
+	await nextTick()
+	if (document.activeElement && document.activeElement !== document.body) return
+	const target =
+		document.getElementById(titleId(id)) ?? document.getElementById('wish-form-heading')
+	target?.focus()
 }
 
 async function decide(wish: Wish, action: 'approve' | 'reject') {
@@ -60,18 +82,22 @@ async function decide(wish: Wish, action: 'approve' | 'reject') {
 	busy[wish.id] = true
 	delete actionErrors[wish.id]
 	try {
-		const updated =
-			action === 'approve' ? await approveWish(wish.id) : await rejectWish(wish.id)
-		wishes.value = wishes.value.map((w) => (w.id === updated.id ? updated : w))
+		replaceWish(action === 'approve' ? await approveWish(wish.id) : await rejectWish(wish.id))
 		announce(action === 'approve' ? 'Ønsket er godkjent' : 'Ønsket er avvist')
-		// The buttons are gone now, so move focus to the wish instead of losing it.
-		await nextTick()
-		document.getElementById(titleId(wish))?.focus()
 	} catch (e) {
-		actionErrors[wish.id] = actionMessage(e)
+		if (e instanceof ApiError && e.status === 404) {
+			removeWish(wish.id)
+		} else if (e instanceof ApiError && e.status === 409) {
+			// The backend writes the refusal for the user (`detail`), so show it as it is.
+			actionErrors[wish.id] = e.detail ?? 'Valget ble avvist.'
+			await refreshWish(wish.id)
+		} else {
+			actionErrors[wish.id] = 'Kunne ikke lagre valget akkurat nå. Prøv igjen senere.'
+		}
 	} finally {
 		delete busy[wish.id]
 	}
+	await keepFocus(wish.id)
 }
 </script>
 
@@ -91,7 +117,11 @@ async function decide(wish: Wish, action: 'approve' | 'reject') {
 				class="flex min-w-0 flex-col gap-2 rounded-md border border-border bg-surface p-4"
 			>
 				<div class="flex items-baseline justify-between gap-4">
-					<h3 :id="titleId(wish)" tabindex="-1" class="min-w-0 font-semibold break-words">
+					<h3
+						:id="titleId(wish.id)"
+						tabindex="-1"
+						class="min-w-0 font-semibold break-words"
+					>
 						{{ wish.title }}
 					</h3>
 					<span
@@ -115,7 +145,7 @@ async function decide(wish: Wish, action: 'approve' | 'reject') {
 						:aria-disabled="Boolean(busy[wish.id])"
 						@click="decide(wish, 'approve')"
 					>
-						Godkjenn<span class="sr-only"> {{ wish.title }}</span>
+						Godkjenn<span class="sr-only">{{ ' ' + wish.title }}</span>
 					</button>
 					<button
 						type="button"
@@ -123,7 +153,7 @@ async function decide(wish: Wish, action: 'approve' | 'reject') {
 						:aria-disabled="Boolean(busy[wish.id])"
 						@click="decide(wish, 'reject')"
 					>
-						Avvis<span class="sr-only"> {{ wish.title }}</span>
+						Avvis<span class="sr-only">{{ ' ' + wish.title }}</span>
 					</button>
 				</div>
 				<p v-if="actionErrors[wish.id]" role="alert" class="text-naughty">
@@ -131,8 +161,8 @@ async function decide(wish: Wish, action: 'approve' | 'reject') {
 				</p>
 			</li>
 		</ul>
-
-		<h3 class="mt-8 mb-4 font-semibold">Nytt ønske</h3>
-		<WishForm :child-id="childId" @created="onCreated" />
 	</template>
+
+	<h3 id="wish-form-heading" tabindex="-1" class="mt-8 mb-4 font-semibold">Nytt ønske</h3>
+	<WishForm :child-id="childId" @created="onCreated" />
 </template>
