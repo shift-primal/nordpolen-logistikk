@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Api.Features.Children;
+using Api.Features.Dashboard;
 using Api.Features.Events;
 using Api.Features.Health;
 using Api.Features.Wishes;
@@ -37,6 +38,7 @@ builder.Services.AddNpgsqlDataSource(connectionString);
 builder.Services.AddScoped<ChildRepository>();
 builder.Services.AddScoped<EventRepository>();
 builder.Services.AddScoped<WishRepository>();
+builder.Services.AddScoped<DashboardRepository>();
 
 builder.Services.AddValidation();
 builder.Services.ConfigureHttpJsonOptions(o =>
@@ -49,6 +51,7 @@ app.MapHealthEndpoints();
 app.MapChildrenEndpoints();
 app.MapEventsEndpoints();
 app.MapWishesEndpoints();
+app.MapDashboardEndpoints();
 
 if (app.Environment.IsDevelopment())
 {

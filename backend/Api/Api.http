@@ -3,6 +3,9 @@
 ### Database health
 GET {{Api_HostAddress}}/api/health/db
 
+### Dashboard
+GET {{Api_HostAddress}}/api/dashboard
+
 ### List children
 GET {{Api_HostAddress}}/api/children
 
