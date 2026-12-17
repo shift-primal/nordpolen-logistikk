@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import PageHeader from '@/components/PageHeader.vue'
+import StatusBadge from '@/components/StatusBadge.vue'
 import { ApiError } from '@/services/api'
 import { getChild } from '@/services/children'
 import type { Child } from '@/types/child'
@@ -34,6 +35,6 @@ onMounted(async () => {
 		<p><strong>Alder:</strong> {{ child.age }}</p>
 		<p><strong>Land:</strong> {{ child.country }}</p>
 		<p><strong>Poeng:</strong> {{ child.score }}</p>
-		<p><strong>Status:</strong> {{ child.status }}</p>
+		<p><strong>Status:</strong> <StatusBadge :status="child.status" /></p>
 	</div>
 </template>
