@@ -29,7 +29,11 @@ async function load() {
 	loading.value = true
 	error.value = ''
 	try {
-		wishes.value = await getWishes(childId)
+		const fresh = await getWishes(childId)
+		// The form stays usable while the list loads. A wish saved in the meantime may be
+		// missing from this answer, so keep it at the top instead of dropping it.
+		const savedMeanwhile = wishes.value.filter((w) => !fresh.some((f) => f.id === w.id))
+		wishes.value = [...savedMeanwhile, ...fresh]
 	} catch {
 		error.value = 'Kunne ikke hente ønskene.'
 	} finally {
