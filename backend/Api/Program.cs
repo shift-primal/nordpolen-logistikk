@@ -53,6 +53,13 @@ app.MapEventsEndpoints();
 app.MapWishesEndpoints();
 app.MapDashboardEndpoints();
 
+// In the container the built frontend sits in wwwroot: serve it, and send
+// client-side routes to index.html. Unknown /api paths still return 404.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.Map("/api/{**rest}", () => Results.NotFound());
+app.MapFallbackToFile("index.html");
+
 if (app.Environment.IsDevelopment())
 {
 	app.MapOpenApi();
