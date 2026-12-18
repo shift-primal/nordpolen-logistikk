@@ -72,7 +72,7 @@ async function submit() {
 <template>
 	<PageHeader title="Registrer barn" />
 
-	<form class="flex max-w-160 flex-col gap-6 pb-6" @submit.prevent="submit">
+	<form class="panel flex max-w-160 flex-col gap-6" @submit.prevent="submit">
 		<p class="text-text-muted">Alle felt må fylles ut.</p>
 
 		<FormField

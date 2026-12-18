@@ -8,7 +8,7 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import { getDashboard } from '@/services/dashboard'
 import type { ChildStatus } from '@/types/child'
 import type { Dashboard } from '@/types/dashboard'
-import { formatDate } from '@/utils/format'
+import { formatDate, formatPoints, pointsClass } from '@/utils/format'
 
 const dashboard = ref<Dashboard>()
 const loading = ref(true)
@@ -54,16 +54,6 @@ const statusCounts = computed<{ status: ChildStatus; count: number }[]>(() => {
 		{ status: 'Naughty', count: naughty },
 	]
 })
-
-function formatPoints(points: number): string {
-	return points > 0 ? `+${points}` : String(points)
-}
-
-function pointsClass(points: number): string {
-	if (points > 0) return 'text-nice'
-	if (points < 0) return 'text-naughty'
-	return 'text-review'
-}
 </script>
 
 <template>
