@@ -15,7 +15,7 @@ Et internt verktøy for nissene på Nordpolen: registrer barn, logg snille og sl
 - **Frontend:** Vue 3 + TypeScript + Vue Router + Vite + Tailwind CSS v4
 - **Tester:** xUnit
 - **Linter og formatering (frontend):** Oxlint + Oxfmt
-- **Deploy:** Docker
+- **Deploy:** Komodo + Docker (compose)
 
 ## Struktur
 
