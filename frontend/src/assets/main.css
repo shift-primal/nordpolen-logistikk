@@ -19,6 +19,11 @@
 	body {
 		color-scheme: dark;
 		background-color: var(--color-bg);
+		background-image:
+			linear-gradient(rgb(2 6 23 / 84%), rgb(2 6 23 / 84%)), url('./pictures/28675.jpg');
+		background-position: center;
+		background-size: cover;
+		background-attachment: fixed;
 		color: var(--color-text);
 	}
 
