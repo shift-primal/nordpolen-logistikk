@@ -31,6 +31,8 @@ async function load() {
 	latestEventsRequest++
 
 	child.value = undefined
+	events.value = []
+	eventsState.value = 'loading'
 	refreshError.value = false
 	state.value = 'loading'
 
@@ -56,7 +58,8 @@ watch(() => route.params.id, load, { immediate: true })
 async function loadEvents() {
 	const id = String(route.params.id)
 	const request = ++latestEventsRequest
-	eventsState.value = 'loading'
+	// Keep the current list on screen while it refreshes after a save, so the form doesn't jump.
+	if (eventsState.value !== 'ready') eventsState.value = 'loading'
 	try {
 		const result = await getEvents(id)
 		if (request !== latestEventsRequest || route.params.id !== id) return
@@ -73,16 +76,18 @@ function retryEvents() {
 }
 
 async function onEventCreated(event: ChildEvent) {
-	if (!child.value || event.childId !== route.params.id) return
-	const id = event.childId
+	// Compare with the loaded child, not the route: the API sends the id in lowercase,
+	// but a typed or pasted URL may use capitals.
+	const id = child.value?.id
+	if (!id || event.childId !== id) return
 	loadEvents()
 	const request = ++latestRequest
 	refreshError.value = false
 	try {
 		const fresh = await getChild(id)
-		if (request === latestRequest && route.params.id === id) child.value = fresh
+		if (request === latestRequest) child.value = fresh
 	} catch {
-		if (request === latestRequest && route.params.id === id) refreshError.value = true
+		if (request === latestRequest) refreshError.value = true
 	}
 }
 </script>
