@@ -1,0 +1,9 @@
+services:
+    app:
+        build: .
+        image: nordpolen-logistikk:latest
+        restart: unless-stopped
+        environment:
+            DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+        ports:
+            - "${APP_PORT:-8080}:8080"
