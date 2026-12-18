@@ -103,9 +103,9 @@ async function onEventCreated(event: ChildEvent) {
 	</div>
 	<ErrorState v-else-if="state === 'error'" message="Kunne ikke hente barnet." @retry="retry" />
 	<div v-else-if="child" class="flex flex-col gap-6 pb-6">
-		<!-- The facts as one strip: two columns on a phone, all five in a row from 1024 px. -->
+		<!-- The facts as one strip: two columns on a phone, three from 768 px, all five from 1024 px. -->
 		<section aria-label="Om barnet" class="panel">
-			<dl class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+			<dl class="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-3 lg:grid-cols-5">
 				<div class="min-w-0">
 					<dt class="text-sm text-text-muted">Fødselsdato</dt>
 					<dd class="mt-1 text-lg font-semibold tabular-nums">
@@ -134,9 +134,6 @@ async function onEventCreated(event: ChildEvent) {
 					<dd class="mt-1"><StatusBadge :status="child.status" /></dd>
 				</div>
 			</dl>
-			<p v-if="refreshError" role="alert" class="mt-4">
-				Hendelsen er lagret, men poeng og status kunne ikke oppdateres.
-			</p>
 		</section>
 
 		<!-- Events and wishes side by side from 1024 px, each with its list first and its form under it. -->
@@ -158,7 +155,7 @@ async function onEventCreated(event: ChildEvent) {
 					<li
 						v-for="event in events"
 						:key="event.id"
-						class="min-w-0 rounded-md border border-border px-4 py-3"
+						class="min-w-0 rounded-md border border-border bg-bg px-4 py-3"
 					>
 						<div class="flex items-baseline justify-between gap-4">
 							<p class="min-w-0 break-words">{{ event.description }}</p>
@@ -178,6 +175,10 @@ async function onEventCreated(event: ChildEvent) {
 				<div class="mt-6 border-t border-border pt-6">
 					<h3 class="mb-4 font-semibold">Ny hendelse</h3>
 					<EventForm :child-id="child.id" @created="onEventCreated" />
+					<!-- Next to the form, so the user sees it where they just saved. -->
+					<p v-if="refreshError" role="alert" class="mt-4">
+						Hendelsen er lagret, men poeng og status kunne ikke oppdateres.
+					</p>
 				</div>
 			</section>
 

@@ -118,7 +118,7 @@ async function decide(wish: Wish, action: 'approve' | 'reject') {
 			<li
 				v-for="wish in wishes"
 				:key="wish.id"
-				class="flex min-w-0 flex-col gap-2 rounded-md border border-border px-4 py-3"
+				class="flex min-w-0 flex-col gap-2 rounded-md border border-border bg-bg px-4 py-3"
 			>
 				<div class="flex items-baseline justify-between gap-4">
 					<h3
@@ -129,7 +129,7 @@ async function decide(wish: Wish, action: 'approve' | 'reject') {
 						{{ wish.title }}
 					</h3>
 					<span
-						class="shrink-0 rounded-full border border-current bg-surface px-2.5 py-0.5 text-sm font-medium"
+						class="shrink-0 rounded-full border border-current px-2.5 py-0.5 text-sm font-medium"
 						:class="statusDetails[wish.status].textClass"
 					>
 						{{ statusDetails[wish.status].label }}
