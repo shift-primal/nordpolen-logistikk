@@ -7,6 +7,7 @@ import EventForm from '@/components/EventForm.vue'
 import LoadingState from '@/components/LoadingState.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
+import WishList from '@/components/WishList.vue'
 import { ApiError } from '@/services/api'
 import { getChild } from '@/services/children'
 import { getEvents } from '@/services/events'
@@ -30,6 +31,8 @@ async function load() {
 	latestEventsRequest++
 
 	child.value = undefined
+	events.value = []
+	eventsState.value = 'loading'
 	refreshError.value = false
 	state.value = 'loading'
 
@@ -55,7 +58,8 @@ watch(() => route.params.id, load, { immediate: true })
 async function loadEvents() {
 	const id = String(route.params.id)
 	const request = ++latestEventsRequest
-	eventsState.value = 'loading'
+	// Keep the current list on screen while it refreshes after a save, so the form doesn't jump.
+	if (eventsState.value !== 'ready') eventsState.value = 'loading'
 	try {
 		const result = await getEvents(id)
 		if (request !== latestEventsRequest || route.params.id !== id) return
@@ -72,16 +76,18 @@ function retryEvents() {
 }
 
 async function onEventCreated(event: ChildEvent) {
-	if (!child.value || event.childId !== route.params.id) return
-	const id = event.childId
+	// Compare with the loaded child, not the route: the API sends the id in lowercase,
+	// but a typed or pasted URL may use capitals.
+	const id = child.value?.id
+	if (!id || event.childId !== id) return
 	loadEvents()
 	const request = ++latestRequest
 	refreshError.value = false
 	try {
 		const fresh = await getChild(id)
-		if (request === latestRequest && route.params.id === id) child.value = fresh
+		if (request === latestRequest) child.value = fresh
 	} catch {
-		if (request === latestRequest && route.params.id === id) refreshError.value = true
+		if (request === latestRequest) refreshError.value = true
 	}
 }
 </script>
@@ -147,5 +153,11 @@ async function onEventCreated(event: ChildEvent) {
 				<EventForm :child-id="child.id" @created="onEventCreated" />
 			</section>
 		</div>
+
+		<!-- Spans both columns: the wish grid adds its own columns on wide screens. -->
+		<section aria-labelledby="wishes-heading" class="min-w-0 lg:col-span-2">
+			<h2 id="wishes-heading" class="mb-4 text-lg font-semibold">Ønsker</h2>
+			<WishList :child-id="child.id" />
+		</section>
 	</div>
 </template>
