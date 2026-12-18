@@ -2,6 +2,8 @@
 
 Et internt verktøy for nissene på Nordpolen: registrer barn, logg snille og slemme hendelser, og godkjenn eller avslå ønskelister ut fra hvordan barnet har oppført seg.
 
+**Live:** [npl.haugestol.com](https://npl.haugestol.com/)
+
 ## Funksjoner
 
 - **Oversikt:** startsiden viser antall barn, hendelser og godkjente ønsker, hvor mange barn som er snille, under vurdering og slemme, og de siste hendelsene.
@@ -94,6 +96,8 @@ docker compose up --build
 ```
 
 Compose leser `DATABASE_URL` fra `.env` og starter appen på `http://localhost:8080`. Sett `APP_PORT` for å bruke en annen port.
+
+Live-versjonen på [npl.haugestol.com](https://npl.haugestol.com/) kjører på denne måten via Komodo. Den har ingen innlogging, så alle som har lenken kan lese og legge inn data. Ikke skriv inn ekte personopplysninger.
 
 ## Team
 
