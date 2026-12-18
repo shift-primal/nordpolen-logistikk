@@ -13,7 +13,7 @@ import { getChild } from '@/services/children'
 import { getEvents } from '@/services/events'
 import type { Child } from '@/types/child'
 import type { ChildEvent } from '@/types/event'
-import { formatDate } from '@/utils/format'
+import { formatDate, formatPoints, pointsClass } from '@/utils/format'
 
 const route = useRoute()
 const child = ref<Child>()
@@ -102,24 +102,46 @@ async function onEventCreated(event: ChildEvent) {
 		</RouterLink>
 	</div>
 	<ErrorState v-else-if="state === 'error'" message="Kunne ikke hente barnet." @retry="retry" />
-	<div v-else-if="child" class="grid grid-cols-1 gap-8 pb-6 lg:grid-cols-2">
-		<div class="min-w-0 break-words">
-			<p>
-				<strong>Fødselsdato:</strong> <time :datetime="child.birthDate">{{
-					formatDate(child.birthDate)
-				}}</time>
-			</p>
-			<p><strong>Alder:</strong> {{ child.age }}</p>
-			<p><strong>Land:</strong> {{ child.country }}</p>
-			<p><strong>Poeng:</strong> {{ child.score }}</p>
-			<p><strong>Status:</strong> <StatusBadge :status="child.status" /></p>
-			<p v-if="refreshError" role="alert">
+	<div v-else-if="child" class="flex flex-col gap-6 pb-6">
+		<!-- The facts as one strip: two columns on a phone, all five in a row from 1024 px. -->
+		<section aria-label="Om barnet" class="panel">
+			<dl class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+				<div class="min-w-0">
+					<dt class="text-sm text-text-muted">Fødselsdato</dt>
+					<dd class="mt-1 text-lg font-semibold tabular-nums">
+						<time :datetime="child.birthDate">{{ formatDate(child.birthDate) }}</time>
+					</dd>
+				</div>
+				<div class="min-w-0">
+					<dt class="text-sm text-text-muted">Alder</dt>
+					<dd class="mt-1 text-lg font-semibold tabular-nums">{{ child.age }} år</dd>
+				</div>
+				<div class="min-w-0">
+					<dt class="text-sm text-text-muted">Land</dt>
+					<dd class="mt-1 text-lg font-semibold break-words">{{ child.country }}</dd>
+				</div>
+				<div class="min-w-0">
+					<dt class="text-sm text-text-muted">Poeng</dt>
+					<dd
+						class="mt-1 text-lg font-semibold tabular-nums"
+						:class="pointsClass(child.score)"
+					>
+						{{ formatPoints(child.score) }}
+					</dd>
+				</div>
+				<div class="min-w-0">
+					<dt class="text-sm text-text-muted">Status</dt>
+					<dd class="mt-1"><StatusBadge :status="child.status" /></dd>
+				</div>
+			</dl>
+			<p v-if="refreshError" role="alert" class="mt-4">
 				Hendelsen er lagret, men poeng og status kunne ikke oppdateres.
 			</p>
-		</div>
+		</section>
 
-		<div class="min-w-0">
-			<section aria-labelledby="events-heading">
+		<!-- Events and wishes side by side from 1024 px, each with its list first and its form under it. -->
+		<div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+			<section aria-labelledby="events-heading" class="panel min-w-0">
 				<h2 id="events-heading" class="mb-4 text-lg font-semibold">Hendelser</h2>
 				<LoadingState v-if="eventsState === 'loading'" />
 				<ErrorState
@@ -131,33 +153,38 @@ async function onEventCreated(event: ChildEvent) {
 					v-else-if="events.length === 0"
 					message="Ingen hendelser registrert ennå."
 				/>
-				<ul v-else role="list" class="space-y-4">
+				<!-- Laid out like the latest events on the dashboard: what happened, points, then the date. -->
+				<ul v-else role="list" class="grid grid-cols-1 gap-3 min-[120rem]:grid-cols-2">
 					<li
 						v-for="event in events"
 						:key="event.id"
-						class="rounded-md border border-border bg-surface p-4"
+						class="min-w-0 rounded-md border border-border px-4 py-3"
 					>
-						<div class="flex justify-between gap-4">
-							<time :datetime="event.date">{{ formatDate(event.date) }}</time>
-							<span class="shrink-0 font-semibold tabular-nums">
-								{{ event.points > 0 ? `+${event.points}` : event.points }} poeng
+						<div class="flex items-baseline justify-between gap-4">
+							<p class="min-w-0 break-words">{{ event.description }}</p>
+							<span
+								class="shrink-0 font-semibold tabular-nums"
+								:class="pointsClass(event.points)"
+							>
+								{{ formatPoints(event.points) }} poeng
 							</span>
 						</div>
-						<p class="mt-2 break-words">{{ event.description }}</p>
+						<p class="mt-1 text-sm text-text-muted">
+							<time :datetime="event.date">{{ formatDate(event.date) }}</time>
+						</p>
 					</li>
 				</ul>
+
+				<div class="mt-6 border-t border-border pt-6">
+					<h3 class="mb-4 font-semibold">Ny hendelse</h3>
+					<EventForm :child-id="child.id" @created="onEventCreated" />
+				</div>
 			</section>
 
-			<section aria-labelledby="new-event-heading" class="mt-8">
-				<h2 id="new-event-heading" class="mb-4 text-lg font-semibold">Ny hendelse</h2>
-				<EventForm :child-id="child.id" @created="onEventCreated" />
+			<section aria-labelledby="wishes-heading" class="panel min-w-0">
+				<h2 id="wishes-heading" class="mb-4 text-lg font-semibold">Ønsker</h2>
+				<WishList :child-id="child.id" />
 			</section>
 		</div>
-
-		<!-- Spans both columns: the wish grid adds its own columns on wide screens. -->
-		<section aria-labelledby="wishes-heading" class="min-w-0 lg:col-span-2">
-			<h2 id="wishes-heading" class="mb-4 text-lg font-semibold">Ønsker</h2>
-			<WishList :child-id="child.id" />
-		</section>
 	</div>
 </template>

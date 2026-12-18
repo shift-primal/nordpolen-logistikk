@@ -113,12 +113,12 @@ async function decide(wish: Wish, action: 'approve' | 'reject') {
 		<ul
 			v-else
 			role="list"
-			class="grid grid-cols-1 gap-4 md:grid-cols-2 min-[100rem]:grid-cols-3"
+			class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-1 min-[100rem]:grid-cols-2"
 		>
 			<li
 				v-for="wish in wishes"
 				:key="wish.id"
-				class="flex min-w-0 flex-col gap-2 rounded-md border border-border bg-surface p-4"
+				class="flex min-w-0 flex-col gap-2 rounded-md border border-border px-4 py-3"
 			>
 				<div class="flex items-baseline justify-between gap-4">
 					<h3
@@ -167,6 +167,8 @@ async function decide(wish: Wish, action: 'approve' | 'reject') {
 		</ul>
 	</template>
 
-	<h3 id="wish-form-heading" tabindex="-1" class="mt-8 mb-4 font-semibold">Nytt ønske</h3>
-	<WishForm :child-id="childId" @created="onCreated" />
+	<div class="mt-6 border-t border-border pt-6">
+		<h3 id="wish-form-heading" tabindex="-1" class="mb-4 font-semibold">Nytt ønske</h3>
+		<WishForm :child-id="childId" @created="onCreated" />
+	</div>
 </template>
